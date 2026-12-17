@@ -183,3 +183,11 @@ export function testSpeaker(kind: string, x: number) {
   src.start(t);
   src.stop(t + len);
 }
+
+// pause sound while the app is in the background (switching apps, locked screen)
+if (typeof document !== 'undefined')
+  document.addEventListener('visibilitychange', () => {
+    if (!ctx) return;
+    if (document.visibilityState === 'hidden') ctx.suspend().catch(() => {});
+    else ctx.resume().catch(() => {});
+  });

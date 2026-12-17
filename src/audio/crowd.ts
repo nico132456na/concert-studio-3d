@@ -143,3 +143,11 @@ export const crowd = {
     return out?.stream ?? null;
   },
 };
+
+// pause sound while the app is in the background (switching apps, locked screen)
+if (typeof document !== 'undefined')
+  document.addEventListener('visibilitychange', () => {
+    if (!ctx) return;
+    if (document.visibilityState === 'hidden') ctx.suspend().catch(() => {});
+    else ctx.resume().catch(() => {});
+  });

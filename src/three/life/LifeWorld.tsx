@@ -1,5 +1,6 @@
 import { Suspense, useEffect, useRef } from 'react';
 import * as THREE from 'three';
+import { usePageVisible } from '../../util/pageVisible';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import { EffectComposer, Bloom, Vignette } from '@react-three/postprocessing';
 import { useLife, interactables, walkArea, car } from '../../life/state';
@@ -190,10 +191,12 @@ function Scene() {
 }
 
 export function LifeWorld() {
+  const visible = usePageVisible();
   const graphics = useSettings((s) => s.effective);
   const q = QUALITY[graphics];
   return (
     <Canvas
+      frameloop={visible ? 'always' : 'never'}
       className="viewport-canvas"
       dpr={[1, Math.min(q.dpr, window.devicePixelRatio || 1)]}
       gl={{ antialias: graphics !== 'low', powerPreference: 'high-performance', alpha: false, stencil: false, preserveDrawingBuffer: false }}
