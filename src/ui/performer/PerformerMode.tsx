@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { RotateCcw, SlidersHorizontal, X, Map as MapIcon, Shirt, Camera, Circle, Square, Play, Pause, SkipForward, Moon, ArrowUpCircle, DoorOpen, Undo2, Save, Trash2, Footprints } from 'lucide-react';
+import { Eye, EyeOff, RotateCcw, SlidersHorizontal, X, Map as MapIcon, Shirt, Camera, Circle, Square, Play, Pause, SkipForward, Moon, ArrowUpCircle, DoorOpen, Undo2, Save, Trash2, Footprints } from 'lucide-react';
 import { Viewport } from '../../three/Viewport';
 import { ErrorBoundary, Modal, Seg, Toggle, PromptModal } from '../components';
 import { useProject } from '../../state/projectStore';
@@ -188,6 +188,7 @@ export function PerformerMode() {
   const [drawer, setDrawer] = useState<'none' | 'show' | 'visuals' | 'fx'>('none');
   const [clip, setClip] = useState<{ url: string; blob: Blob } | null>(null);
   const [run, setRun] = useState(false);
+  const [hud, setHud] = useState(true);
 
   useEffect(() => {
     input.run = run;
@@ -270,7 +271,7 @@ export function PerformerMode() {
   );
 
   return (
-    <div className="fill">
+    <div className={`fill ${hud ? '' : 'hud-off'}`}>
       <ErrorBoundary label="Performer view">
         <Viewport mode="performer" arenaId={project.arenaId} />
       </ErrorBoundary>
@@ -294,9 +295,15 @@ export function PerformerMode() {
         )}
         <button className="icon-btn boxed" onClick={manualSave} aria-label="Save" data-tut="save-perf"><Save size={20} /></button>
         <button className="icon-btn boxed" onClick={() => useUI.getState().set({ settingsOpen: true })} aria-label="Controls & settings"><SlidersHorizontal size={20} /></button>
+        <button className="icon-btn boxed" onClick={() => setHud(false)} aria-label="Hide controls"><EyeOff size={20} /></button>
       </div>
 
       <MoveZone />
+      {!hud && (
+        <button className="hud-show" onClick={() => setHud(true)} aria-label="Show controls">
+          <Eye size={18} /> Controls
+        </button>
+      )}
 
       <div className="act-grid">
         <button className="act-btn big" onPointerDown={(e) => { e.stopPropagation(); input.jump = true; }}>JUMP</button>
