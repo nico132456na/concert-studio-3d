@@ -14,7 +14,7 @@ import { startRecording, stopRecording, screenshot, canRecord } from '../../perf
 import { saveBlob, uid } from '../../util/misc';
 import type { AvatarLook, HairStyle, TopStyle, BottomStyle } from '../../types';
 import { manualSave } from '../editor/Chrome';
-import { perform, leadCrowd, interact, challenges, useGig } from '../../performer/gig';
+import { perform, leadCrowd, interact, challenges, useGig, gig, CROWD_COOLDOWN } from '../../performer/gig';
 import { Trophy } from 'lucide-react';
 import { MoveZone, LookZone } from '../controls/TouchControls';
 import { RotateHint } from '../controls/RotateHint';
@@ -154,6 +154,40 @@ function MapModal() {
         </div>
       </div>
     </Modal>
+  );
+}
+
+/** Crowd-lead buttons with a visible cooldown (dimmed + refilling bar). */
+function CrowdStrip() {
+  useGig((s) => s.tick);
+  const [, force] = useState(0);
+  const now = performance.now() / 1000;
+  const cooling = Object.values(gig.cooldown).some((t) => t > now);
+  useEffect(() => {
+    if (!cooling) return;
+    const t = window.setInterval(() => force((n) => n + 1), 150);
+    return () => window.clearInterval(t);
+  }, [cooling]);
+  return (
+    <div className="crowd-strip">
+      {([
+        ['handsUp', '🙌', 'Hands up'],
+        ['sing', '🎤', 'Sing along'],
+        ['wave', '🌊', 'Wave'],
+        ['phones', '📱', 'Phones up'],
+        ['clap', '👏', 'Clap'],
+      ] as const).map(([k, icon, label]) => {
+        const left = Math.max(0, (gig.cooldown[k] ?? 0) - now);
+        const ready = left <= 0;
+        return (
+          <button key={k} className={`crowd-btn ${ready ? '' : 'cooling'}`} aria-label={ready ? label : `${label} (ready in ${Math.ceil(left)} s)`} onPointerDown={(e) => { e.stopPropagation(); const r = leadCrowd(k); toast(r.msg, r.ok ? 'success' : 'info'); force((n) => n + 1); }}>
+            <span style={{ fontSize: 22 }}>{icon}</span>
+            <span>{label}</span>
+            {!ready && <span className="cool-bar" style={{ width: `${(1 - left / CROWD_COOLDOWN) * 100}%` }} />}
+          </button>
+        );
+      })}
+    </div>
   );
 }
 
@@ -321,20 +355,7 @@ export function PerformerMode() {
 
       {/* lead the crowd */}
       {pu.onStage && pu.entrance === 'none' && (
-        <div className="crowd-strip">
-          {([
-            ['handsUp', '🙌', 'Hands up'],
-            ['sing', '🎤', 'Sing along'],
-            ['wave', '🌊', 'Wave'],
-            ['phones', '📱', 'Phones up'],
-            ['clap', '👏', 'Clap'],
-          ] as const).map(([k, icon, label]) => (
-            <button key={k} className="crowd-btn" onPointerDown={(e) => { e.stopPropagation(); const r = leadCrowd(k); toast(r.msg, r.ok ? 'success' : 'info'); }}>
-              <span style={{ fontSize: 22 }}>{icon}</span>
-              <span>{label}</span>
-            </button>
-          ))}
-        </div>
+        <CrowdStrip />
       )}
       {pu.edge && pu.onStage && pu.entrance === 'none' && (
         <div className="interact-strip">

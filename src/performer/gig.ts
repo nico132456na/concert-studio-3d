@@ -106,6 +106,9 @@ export function perform(a: Action | 'pose') {
   } else gig.offBeat++;
 }
 
+/** seconds before the same crowd moment can be led again */
+export const CROWD_COOLDOWN = 6;
+
 const MOMENT_ACTION: Record<CrowdMoment, Action> = { none: 'none', handsUp: 'handsUp', cheer: 'handsUp', wave: 'wave', sing: 'point', phones: 'handsUp', clap: 'dance' };
 
 /** Lead the crowd. Works best when close to the audience and when they're already warmed up. */
@@ -113,7 +116,7 @@ export function leadCrowd(kind: CrowdMoment): { ok: boolean; msg: string } {
   const now = performance.now() / 1000;
   if ((gig.cooldown[kind] ?? 0) > now) return { ok: false, msg: 'Give the crowd a moment…' };
   if (player.pos.y < 0.3) return { ok: false, msg: 'Get on stage first' };
-  gig.cooldown[kind] = now + 6;
+  gig.cooldown[kind] = now + CROWD_COOLDOWN;
   useShow.getState().set({ crowdMoment: { kind, t: now } });
   perform(MOMENT_ACTION[kind]);
   const close = closeness();
