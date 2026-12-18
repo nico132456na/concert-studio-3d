@@ -17,6 +17,7 @@ import { Tutorial } from './ui/Tutorial';
 import { ErrorBoundary, Modal, Toasts } from './ui/components';
 import { useTimelinePlayer } from './ui/showControl';
 import { goHome } from './ui/flow';
+import { loadPeople } from './three/people/kit';
 
 function Welcome() {
   const done = useSettings((s) => s.tutorialDone);
@@ -55,6 +56,11 @@ export default function App() {
   useTimelinePlayer();
   useEffect(() => {
     startAutosave();
+    // warm up the realistic character models in the background so the performer is ready on arrival
+    const warm = () => loadPeople().catch(() => {});
+    const w = window as Window & { requestIdleCallback?: (cb: () => void, o?: { timeout: number }) => number };
+    const t = w.requestIdleCallback ? w.requestIdleCallback(warm, { timeout: 4000 }) : window.setTimeout(warm, 2500);
+    void t;
   }, []);
   return (
     <div className="app">
