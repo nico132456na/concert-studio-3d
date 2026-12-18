@@ -8,6 +8,7 @@ import { lifeActions } from '../../life/actions';
 import { input, doAction } from '../../performer/state';
 import { Swatches, SKINS, HAIRS, TOPS, BOTTOMS, COLORS } from '../performer/PerformerMode';
 import { MoveZone, LookZone } from '../controls/TouchControls';
+import { RotateHint } from '../controls/RotateHint';
 import { STAGE_LOOKS } from '../../data/stageLooks';
 import { ShowPicker } from './ShowPicker';
 import { screenshot } from '../../performer/recorder';
@@ -167,6 +168,7 @@ export function LifeMode() {
         <LifeWorld />
       </ErrorBoundary>
       <LookZone />
+      <RotateHint />
       <div className="perf-top">
         <button className="btn" onClick={lifeActions.exit} aria-label="Exit artist life"><X size={18} /> Exit</button>
         <div className="badge" style={{ fontSize: 13, padding: '8px 12px' }}>📍 {where}</div>

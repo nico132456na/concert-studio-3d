@@ -17,6 +17,7 @@ import { manualSave } from '../editor/Chrome';
 import { perform, leadCrowd, interact, challenges, useGig } from '../../performer/gig';
 import { Trophy } from 'lucide-react';
 import { MoveZone, LookZone } from '../controls/TouchControls';
+import { RotateHint } from '../controls/RotateHint';
 import { STAGE_LOOKS, matchStage } from '../../data/stageLooks';
 
 export const SKINS = ['#f2d0b5', '#e0b08a', '#c68a5e', '#9a6340', '#6b4128', '#3f2617'];
@@ -299,6 +300,7 @@ export function PerformerMode() {
       </div>
 
       <MoveZone />
+      <RotateHint />
       {!hud && (
         <button className="hud-show" onClick={() => setHud(true)} aria-label="Show controls">
           <Eye size={18} /> Controls
