@@ -1,7 +1,7 @@
 import { useUI, toast } from '../state/uiStore';
 import { useProject, getProject } from '../state/projectStore';
 import { useShow } from '../state/showStore';
-import { player, usePerformer, defaultPerformer } from './state';
+import { player, usePerformer, defaultPerformer, preferredCam } from './state';
 import { ROOM_BY_ID, BACKSTAGE_Y, type RoomId } from '../data/backstage';
 import { stageArrival } from '../three/PerformerRig';
 import { crowd } from '../audio/crowd';
@@ -36,7 +36,7 @@ export function enterPerformer() {
   ensureShow(getProject()!);
   clearTimers();
   useShow.getState().clearOverride();
-  usePerformer.getState().set({ cam: 'third', entrance: 'none', fade: 0, wardrobe: false, map: false, recording: false });
+  usePerformer.getState().set({ cam: preferredCam(), entrance: 'none', fade: 0, wardrobe: false, map: false, recording: false });
   teleportRoom('dressing');
   useUI.getState().set({ screen: 'performer', selection: [], deskOpen: false, left: null, cameraMenu: false });
   useUI.getState().bump('perform');
@@ -86,7 +86,7 @@ export function goOnStage() {
     crowd.roar(1);
   });
   later(4300, () => {
-    usePerformer.getState().set({ entrance: 'none', cam: 'third' });
+    usePerformer.getState().set({ entrance: 'none', cam: preferredCam() });
     show.play(true);
     crowd.roar(1.2);
     player.hypeBoost = 1;

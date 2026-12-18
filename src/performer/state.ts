@@ -58,6 +58,28 @@ export const DEFAULT_LOOK: AvatarLook = {
   height: 1,
 };
 
+const CAM_KEY = 'cs3d-perf-cam';
+const PLAY_CAMS: CamMode[] = ['third', 'first', 'follow', 'rear', 'side', 'crowd', 'phone', 'broadcast', 'drone', 'stagefront', 'auto'];
+
+/** The camera the player last chose (remembered between shows and visits). */
+export function preferredCam(): CamMode {
+  try {
+    const v = localStorage.getItem(CAM_KEY) as CamMode | null;
+    return v && PLAY_CAMS.includes(v) ? v : 'third';
+  } catch {
+    return 'third';
+  }
+}
+
+export function rememberCam(c: CamMode) {
+  if (!PLAY_CAMS.includes(c)) return;
+  try {
+    localStorage.setItem(CAM_KEY, c);
+  } catch {
+    /* storage unavailable */
+  }
+}
+
 export function defaultPerformer(): PerformerData {
   return { name: 'You', look: { ...DEFAULT_LOOK }, outfits: [{ id: uid('fit'), name: 'Main Look', look: { ...DEFAULT_LOOK } }] };
 }

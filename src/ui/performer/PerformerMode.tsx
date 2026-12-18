@@ -5,7 +5,7 @@ import { ErrorBoundary, Modal, Seg, Toggle, PromptModal } from '../components';
 import { useProject } from '../../state/projectStore';
 import { useShow } from '../../state/showStore';
 import { useUI, toast } from '../../state/uiStore';
-import { player, input, usePerformer, doAction, defaultPerformer, type CamMode, type Action } from '../../performer/state';
+import { player, input, usePerformer, doAction, defaultPerformer, preferredCam, rememberCam, type CamMode, type Action } from '../../performer/state';
 import { exitPerformer, goOnStage, goBackstage, toArenaFloor, teleportRoom, teleportStage } from '../../performer/flow';
 import { ROOMS, type RoomId } from '../../data/backstage';
 import { show } from '../showControl';
@@ -47,7 +47,7 @@ function Wardrobe() {
     <div className="panel right-panel" style={{ zIndex: 40 }}>
       <div className="panel-head">
         <div className="panel-title">Wardrobe</div>
-        <button className="icon-btn" onClick={() => set({ wardrobe: false, cam: 'third' })} aria-label="Close">
+        <button className="icon-btn" onClick={() => set({ wardrobe: false, cam: preferredCam() })} aria-label="Close">
           <X size={22} />
         </button>
       </div>
@@ -317,11 +317,11 @@ export function PerformerMode() {
         <span className="spacer" />
         <div className="view-seg">
           {cams.map((c) => (
-            <button key={c.v} className={pu.cam === c.v ? 'on' : ''} onClick={() => pu.set({ cam: c.v, wardrobe: false })}>{c.label}</button>
+            <button key={c.v} className={pu.cam === c.v ? 'on' : ''} onClick={() => { pu.set({ cam: c.v, wardrobe: false }); rememberCam(c.v); }}>{c.label}</button>
           ))}
         </div>
         <button className="icon-btn boxed" onClick={() => pu.set({ map: true })} aria-label="Map"><MapIcon size={20} /></button>
-        <button className="icon-btn boxed" onClick={() => pu.set({ wardrobe: !pu.wardrobe, cam: pu.wardrobe ? 'third' : 'wardrobe' })} aria-label="Wardrobe"><Shirt size={20} /></button>
+        <button className="icon-btn boxed" onClick={() => pu.set({ wardrobe: !pu.wardrobe, cam: pu.wardrobe ? preferredCam() : 'wardrobe' })} aria-label="Wardrobe"><Shirt size={20} /></button>
         <button className="icon-btn boxed" onClick={snap} aria-label="Screenshot"><Camera size={20} /></button>
         {canRecord() !== false && (
           <button className={`icon-btn boxed ${pu.recording ? 'active' : ''}`} onClick={toggleRec} aria-label={pu.recording ? 'Stop recording' : 'Record'}>
