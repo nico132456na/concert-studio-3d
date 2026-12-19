@@ -17,6 +17,7 @@ import { manualSave } from '../editor/Chrome';
 import { perform, leadCrowd, interact, challenges, useGig, gig, CROWD_COOLDOWN } from '../../performer/gig';
 import { Trophy } from 'lucide-react';
 import { MoveZone, LookZone } from '../controls/TouchControls';
+import { useGamepad } from '../controls/Gamepad';
 import { RotateHint } from '../controls/RotateHint';
 import { STAGE_LOOKS, matchStage } from '../../data/stageLooks';
 
@@ -224,6 +225,17 @@ export function PerformerMode() {
   const [clip, setClip] = useState<{ url: string; blob: Blob } | null>(null);
   const [run, setRun] = useState(false);
   const [hud, setHud] = useState(true);
+  useGamepad((btn) => {
+    const ui = usePerformer.getState();
+    if (btn === 'a') {
+      if (ui.nearLift && ui.entrance === 'none') goOnStage();
+      else input.jump = true;
+    } else if (btn === 'x') perform('dance');
+    else if (btn === 'y') perform('wave');
+    else if (btn === 'b') perform('point');
+    else if (btn === 'left') player.camYaw += 0.7;
+    else if (btn === 'right') player.camYaw -= 0.7;
+  });
 
   useEffect(() => {
     input.run = run;

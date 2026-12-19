@@ -1,0 +1,72 @@
+import { useEffect, useRef } from 'react';
+import { input } from '../../performer/state';
+import { useSettings } from '../../state/settingsStore';
+import { toast } from '../../state/uiStore';
+
+/** Standard-mapping button names we use. */
+export type PadButton = 'a' | 'b' | 'x' | 'y' | 'left' | 'right';
+const BTN: Record<number, PadButton> = { 0: 'a', 1: 'b', 2: 'x', 3: 'y', 14: 'left', 15: 'right' };
+const DEAD = 0.18;
+
+/**
+ * Bluetooth game controller support (PlayStation, Xbox, MFi on iPad): left stick moves, right stick looks,
+ * shoulders/triggers run, face buttons call `onPress`. The stick only drives movement while it's pushed,
+ * so the touch joystick keeps working alongside it.
+ */
+export function useGamepad(onPress: (b: PadButton) => void) {
+  const press = useRef(onPress);
+  press.current = onPress;
+  useEffect(() => {
+    let raf = 0;
+    let driving = false;
+    let running = false;
+    const was: Record<number, boolean> = {};
+    const onConnect = (e: GamepadEvent) => toast(`Controller connected: ${e.gamepad.id.split('(')[0].trim() || 'gamepad'}`, 'success');
+    window.addEventListener('gamepadconnected', onConnect);
+    const loop = () => {
+      raf = requestAnimationFrame(loop);
+      const pads = navigator.getGamepads ? navigator.getGamepads() : [];
+      const pad = Array.from(pads).find((p) => p && p.connected);
+      if (!pad) return;
+      const ax = (i: number) => {
+        const v = pad.axes[i] ?? 0;
+        return Math.abs(v) < DEAD ? 0 : (v - Math.sign(v) * DEAD) / (1 - DEAD);
+      };
+      const mx = ax(0), my = ax(1);
+      if (mx || my) {
+        input.moveX = mx;
+        input.moveY = -my;
+        driving = true;
+      } else if (driving) {
+        input.moveX = input.moveY = 0;
+        driving = false;
+      }
+      const sens = useSettings.getState().lookSens;
+      const inv = useSettings.getState().invertY ? -1 : 1;
+      input.lookDX += ax(2) * 16 * sens;
+      input.lookDY += ax(3) * 11 * sens * inv;
+      const held = (i: number) => !!pad.buttons[i]?.pressed;
+      const runHeld = held(4) || held(5) || held(6) || held(7);
+      if (runHeld) {
+        input.run = true;
+        running = true;
+      } else if (running) {
+        input.run = false;
+        running = false;
+      }
+      for (const k of Object.keys(BTN)) {
+        const i = Number(k);
+        const down = held(i);
+        if (down && !was[i]) press.current(BTN[i]);
+        was[i] = down;
+      }
+    };
+    raf = requestAnimationFrame(loop);
+    return () => {
+      cancelAnimationFrame(raf);
+      window.removeEventListener('gamepadconnected', onConnect);
+      if (driving) input.moveX = input.moveY = 0;
+      if (running) input.run = false;
+    };
+  }, []);
+}

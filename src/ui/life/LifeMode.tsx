@@ -5,9 +5,10 @@ import { LifeWorld } from '../../three/life/LifeWorld';
 import { useLife, type LifeCam } from '../../life/state';
 import { useCareer, currentTier } from '../../life/careerStore';
 import { lifeActions } from '../../life/actions';
-import { input, doAction } from '../../performer/state';
+import { input, doAction, player } from '../../performer/state';
 import { Swatches, SKINS, HAIRS, TOPS, BOTTOMS, COLORS } from '../performer/PerformerMode';
 import { MoveZone, LookZone } from '../controls/TouchControls';
+import { useGamepad } from '../controls/Gamepad';
 import { RotateHint } from '../controls/RotateHint';
 import { STAGE_LOOKS } from '../../data/stageLooks';
 import { ShowPicker } from './ShowPicker';
@@ -102,6 +103,15 @@ export function LifeMode() {
   const tier = currentTier();
   const [run, setRun] = useState(false);
   const onFoot = ui.phase !== 'drive';
+  useGamepad((btn) => {
+    const st = useLife.getState();
+    if (btn === 'a') st.prompt?.actions[0]?.run();
+    else if (btn === 'x') doAction('dance');
+    else if (btn === 'y') doAction('wave');
+    else if (btn === 'b') doAction('point');
+    else if (btn === 'left') player.camYaw += 0.7;
+    else if (btn === 'right') player.camYaw -= 0.7;
+  });
 
   useEffect(() => {
     input.run = run;
