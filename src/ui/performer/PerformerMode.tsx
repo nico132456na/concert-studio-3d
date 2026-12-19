@@ -11,7 +11,7 @@ import { ROOMS, type RoomId } from '../../data/backstage';
 import { show } from '../showControl';
 import { VISUAL_PRESETS } from '../../data/visuals';
 import { startRecording, stopRecording, screenshot, canRecord } from '../../performer/recorder';
-import { saveBlob, uid } from '../../util/misc';
+import { saveBlob, uid, dataUrlToBlob } from '../../util/misc';
 import type { AvatarLook, HairStyle, TopStyle, BottomStyle } from '../../types';
 import { manualSave } from '../editor/Chrome';
 import { perform, leadCrowd, interact, challenges, useGig, gig, CROWD_COOLDOWN } from '../../performer/gig';
@@ -278,7 +278,7 @@ export function PerformerMode() {
   const snap = async () => {
     const url = screenshot();
     if (!url) return toast('Screenshot failed', 'error');
-    const blob = await (await fetch(url)).blob();
+    const blob = dataUrlToBlob(url);
     try {
       const ok = await saveBlob(`concert-${Date.now()}.png`, blob);
       if (ok) toast('Screenshot ready', 'success');

@@ -12,7 +12,7 @@ import { RotateHint } from '../controls/RotateHint';
 import { STAGE_LOOKS } from '../../data/stageLooks';
 import { ShowPicker } from './ShowPicker';
 import { screenshot } from '../../performer/recorder';
-import { saveBlob } from '../../util/misc';
+import { saveBlob, dataUrlToBlob } from '../../util/misc';
 import { toast } from '../../state/uiStore';
 import { getArena } from '../../data/arenas';
 import type { AvatarLook } from '../../types';
@@ -140,7 +140,7 @@ export function LifeMode() {
     const url = screenshot();
     if (!url) return toast('Screenshot failed', 'error');
     try {
-      if (await saveBlob(`artist-life-${Date.now()}.png`, await (await fetch(url)).blob())) toast('Screenshot ready', 'success');
+      if (await saveBlob(`artist-life-${Date.now()}.png`, dataUrlToBlob(url))) toast('Screenshot ready', 'success');
     } catch (e) {
       toast(`Could not save: ${(e as Error).message}`, 'error');
     }

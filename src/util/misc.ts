@@ -93,6 +93,8 @@ export async function downloadText(filename: string, text: string, mime = 'appli
     }
   }
   const blob = new Blob([text], { type: mime });
+  const shared = await shareFile(filename, blob);
+  if (shared !== null) return shared;
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
   a.href = url;
@@ -119,6 +121,8 @@ export async function saveBlob(filename: string, blob: Blob): Promise<boolean> {
       if (e?.code && e.code !== 'unavailable' && e.code !== 'not_granted') throw new Error(e.message || e.code);
     }
   }
+  const shared = await shareFile(filename, blob);
+  if (shared !== null) return shared;
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
   a.href = url;
@@ -136,4 +140,31 @@ export function timeAgo(ts: number) {
   if (s < 3600) return `${Math.floor(s / 60)} min ago`;
   if (s < 86400) return `${Math.floor(s / 3600)} h ago`;
   return new Date(ts).toLocaleDateString();
+}
+
+/** Synchronous data-URL -> Blob (keeps the tap's user activation for the share sheet). */
+export function dataUrlToBlob(url: string): Blob {
+  const [head, data] = url.split(',');
+  const mime = /data:([^;]+)/.exec(head)?.[1] ?? 'application/octet-stream';
+  const bin = atob(data);
+  const arr = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+  return new Blob([arr], { type: mime });
+}
+
+/**
+ * iPad / iPhone: hand the file to the system share sheet ("Save Image", "Save Video", "Save to Files").
+ * Returns true when shared, false when the person closed the sheet, null when sharing isn't available.
+ */
+async function shareFile(filename: string, blob: Blob): Promise<boolean | null> {
+  const nav = navigator as Navigator & { canShare?: (d: { files: File[] }) => boolean };
+  if (typeof File === 'undefined' || !nav.share || !nav.canShare) return null;
+  const file = new File([blob], filename, { type: blob.type || 'application/octet-stream' });
+  if (!nav.canShare({ files: [file] })) return null;
+  try {
+    await nav.share({ files: [file], title: filename } as ShareData);
+    return true;
+  } catch (e: any) {
+    return e?.name === 'AbortError' ? false : null;
+  }
 }
