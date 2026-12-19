@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { X, Camera, Car, SkipForward, Mic, Shirt, CalendarDays } from 'lucide-react';
+import { X, Camera, Car, SkipForward, Mic, Mic2, Shirt, CalendarDays } from 'lucide-react';
 import { ErrorBoundary, Seg, Toggle } from '../components';
 import { LifeWorld } from '../../three/life/LifeWorld';
 import { useLife, type LifeCam } from '../../life/state';
@@ -186,6 +186,7 @@ export function LifeMode() {
           </>
         )}
         <button className="icon-btn boxed" onClick={snap} aria-label="Screenshot"><Camera size={20} /></button>
+        <button className="btn" onClick={() => lifeActions.enterVenue()} aria-label="Skip to the show"><Mic2 size={18} /> Skip to show</button>
       </div>
 
       {(onFoot || !ui.autopilot) && !blocked && <MoveZone />}
