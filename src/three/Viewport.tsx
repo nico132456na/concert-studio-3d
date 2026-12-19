@@ -1,6 +1,6 @@
 import { memo, Suspense, useEffect, useMemo, useState } from 'react';
 import * as THREE from 'three';
-import { usePageVisible } from '../util/pageVisible';
+import { useFrameloop, FrameLimiter } from './FrameLimiter';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import { Grid, PerformanceMonitor, Html } from '@react-three/drei';
 import { getArena } from '../data/arenas';
@@ -207,7 +207,7 @@ function Scene({ mode, arenaId }: { mode: ViewportMode; arenaId: string }) {
 }
 
 export const Viewport = memo(function Viewport({ mode, arenaId }: { mode: ViewportMode; arenaId: string }) {
-  const visible = usePageVisible();
+  const frameloop = useFrameloop();
   const quality = useSettings((s) => s.effective);
   const graphics = useSettings((s) => s.graphics);
   const setEffective = useSettings((s) => s.setEffective);
@@ -224,7 +224,7 @@ export const Viewport = memo(function Viewport({ mode, arenaId }: { mode: Viewpo
   };
   return (
     <Canvas
-      frameloop={visible ? 'always' : 'never'}
+      frameloop={frameloop}
       key={quality}
       className="viewport-canvas"
       dpr={Math.max(0.75, maxDpr * dprScale)}
@@ -248,6 +248,7 @@ export const Viewport = memo(function Viewport({ mode, arenaId }: { mode: Viewpo
           else if (quality === 'medium') setEffective('low');
         }}
       />
+      <FrameLimiter />
       <Suspense fallback={null}>
         <Scene mode={mode} arenaId={arenaId} />
       </Suspense>

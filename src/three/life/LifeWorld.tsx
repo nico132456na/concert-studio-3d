@@ -1,6 +1,6 @@
 import { Suspense, useEffect, useRef } from 'react';
 import * as THREE from 'three';
-import { usePageVisible } from '../../util/pageVisible';
+import { useFrameloop, FrameLimiter } from '../FrameLimiter';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import { EffectComposer, Bloom, Vignette } from '@react-three/postprocessing';
 import { useLife, interactables, walkArea, car } from '../../life/state';
@@ -191,12 +191,12 @@ function Scene() {
 }
 
 export function LifeWorld() {
-  const visible = usePageVisible();
+  const frameloop = useFrameloop();
   const graphics = useSettings((s) => s.effective);
   const q = QUALITY[graphics];
   return (
     <Canvas
-      frameloop={visible ? 'always' : 'never'}
+      frameloop={frameloop}
       className="viewport-canvas"
       dpr={[1, Math.min(q.dpr, window.devicePixelRatio || 1)]}
       gl={{ antialias: graphics !== 'low', powerPreference: 'high-performance', alpha: false, stencil: false, preserveDrawingBuffer: false }}
@@ -207,6 +207,7 @@ export function LifeWorld() {
       }}
       style={{ touchAction: 'none' }}
     >
+      <FrameLimiter />
       <Suspense fallback={null}>
         <Scene />
         {q.bloom && (

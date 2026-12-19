@@ -21,6 +21,8 @@ export interface Settings {
   outlines: boolean;
   /** audience density multiplier */
   crowdDensity: number;
+  /** cap rendering at 30 fps to save battery and heat */
+  batterySaver: boolean;
   /** touch controls */
   joySize: number;
   joyOpacity: number;
@@ -51,6 +53,7 @@ const defaults: Settings = {
   shadow: 0.7,
   outlines: true,
   crowdDensity: 1,
+  batterySaver: false,
   joySize: 160,
   joyOpacity: 0.7,
   joyMode: 'floating',
