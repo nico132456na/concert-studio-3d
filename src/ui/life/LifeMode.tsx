@@ -17,6 +17,7 @@ import { saveBlob, dataUrlToBlob } from '../../util/misc';
 import { toast } from '../../state/uiStore';
 import { getArena } from '../../data/arenas';
 import type { AvatarLook } from '../../types';
+import { ScrollSeg } from '../controls/ScrollSeg';
 
 function Closet() {
   const look = useCareer((s) => s.career.look);
@@ -185,11 +186,11 @@ export function LifeMode() {
         <div className="badge" style={{ fontSize: 13, padding: '8px 12px' }}>📍 {where}</div>
         <div className="badge" style={{ fontSize: 13, padding: '8px 12px' }}>{career.name} · {tier.label}</div>
         <span className="spacer" />
-        <div className="view-seg">
+        <ScrollSeg className="view-seg">
           {cams.map((c) => (
             <button key={c.v} className={ui.cam === c.v ? 'on' : ''} onClick={() => ui.set({ cam: c.v })}>{c.label}</button>
           ))}
-        </div>
+        </ScrollSeg>
         {ui.phase === 'home' && (
           <>
             <button className="icon-btn boxed" onClick={() => ui.set({ closet: !ui.closet })} aria-label="Closet"><Shirt size={20} /></button>

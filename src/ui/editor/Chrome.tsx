@@ -16,6 +16,7 @@ import { getArena } from '../../data/arenas';
 import { uid } from '../../util/misc';
 import { toast } from '../../state/uiStore';
 import { randomize } from './actions';
+import { ScrollSeg } from '../controls/ScrollSeg';
 
 export function SaveIndicator() {
   const status = useSave((s) => s.status);
@@ -71,7 +72,7 @@ export function TopBar() {
       <button className="icon-btn" disabled={!canRedo} onClick={redo} aria-label="Redo">
         <Redo2 size={21} />
       </button>
-      <div className="view-seg" data-tut="views">
+      <ScrollSeg className="view-seg" data-tut="views">
         {VIEWS.map((v) => (
           <button key={v.v} className={view === v.v ? 'on' : ''} onClick={() => set({ view: v.v })}>
             {v.label}
@@ -80,7 +81,7 @@ export function TopBar() {
         <button className="hide-md" onClick={() => { set({ view: 'persp' }); useUI.getState().requestCamera('performer'); }}>
           Stage
         </button>
-      </div>
+      </ScrollSeg>
       <button className={`icon-btn hide-sm ${left === 'layers' ? 'active' : ''}`} onClick={() => set({ left: left === 'layers' ? null : 'layers' })} aria-label="Layers">
         <Layers size={21} />
       </button>

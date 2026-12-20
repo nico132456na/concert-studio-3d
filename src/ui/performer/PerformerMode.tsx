@@ -20,6 +20,7 @@ import { MoveZone, LookZone } from '../controls/TouchControls';
 import { useGamepad, usePadConnected, PadKey } from '../controls/Gamepad';
 import { RotateHint } from '../controls/RotateHint';
 import { STAGE_LOOKS, matchStage } from '../../data/stageLooks';
+import { ScrollSeg } from '../controls/ScrollSeg';
 
 export const SKINS = ['#f2d0b5', '#e0b08a', '#c68a5e', '#9a6340', '#6b4128', '#3f2617'];
 export const HAIRS: HairStyle[] = ['short', 'buzz', 'long', 'curly', 'braids', 'bun', 'bald'];
@@ -339,11 +340,11 @@ export function PerformerMode() {
         <button className="btn" onClick={exitPerformer} aria-label="Exit performer mode"><X size={18} /> Exit</button>
         <div className="badge" style={{ fontSize: 13, padding: '8px 12px' }}>📍 {pu.location}</div>
         <span className="spacer" />
-        <div className="view-seg">
+        <ScrollSeg className="view-seg">
           {cams.map((c) => (
             <button key={c.v} className={pu.cam === c.v ? 'on' : ''} onClick={() => { pu.set({ cam: c.v, wardrobe: false }); rememberCam(c.v); }}>{c.label}</button>
           ))}
-        </div>
+        </ScrollSeg>
         <button className="icon-btn boxed" onClick={() => pu.set({ map: true })} aria-label="Map"><MapIcon size={20} /></button>
         <button className="icon-btn boxed" onClick={() => pu.set({ wardrobe: !pu.wardrobe, cam: pu.wardrobe ? preferredCam() : 'wardrobe' })} aria-label="Wardrobe"><Shirt size={20} /></button>
         <button className="icon-btn boxed" onClick={snap} aria-label="Screenshot"><Camera size={20} /></button>
