@@ -8,7 +8,7 @@ import { lifeActions } from '../../life/actions';
 import { input, doAction, player } from '../../performer/state';
 import { Swatches, SKINS, HAIRS, TOPS, BOTTOMS, COLORS } from '../performer/PerformerMode';
 import { MoveZone, LookZone } from '../controls/TouchControls';
-import { useGamepad } from '../controls/Gamepad';
+import { useGamepad, usePadConnected, PadKey } from '../controls/Gamepad';
 import { RotateHint } from '../controls/RotateHint';
 import { STAGE_LOOKS } from '../../data/stageLooks';
 import { ShowPicker } from './ShowPicker';
@@ -103,6 +103,7 @@ export function LifeMode() {
   const tier = currentTier();
   const [run, setRun] = useState(false);
   const onFoot = ui.phase !== 'drive';
+  const pad = usePadConnected();
   useGamepad((btn) => {
     const st = useLife.getState();
     if (btn === 'a') st.prompt?.actions[0]?.run();
@@ -223,8 +224,8 @@ export function LifeMode() {
           <div className="info-card" style={{ textAlign: 'center' }}>
             <div style={{ fontWeight: 800, marginBottom: 8 }}>{ui.prompt.label}</div>
             <div className="row wrap" style={{ gap: 8, justifyContent: 'center' }}>
-              {ui.prompt.actions.map((a) => (
-                <button key={a.label} className="btn primary" onClick={a.run}>{a.label}</button>
+              {ui.prompt.actions.map((a, i) => (
+                <button key={a.label} className="btn primary" onClick={a.run}><PadKey k="A" show={pad && i === 0} />{a.label}</button>
               ))}
             </div>
           </div>
@@ -233,10 +234,10 @@ export function LifeMode() {
 
       {onFoot && !blocked && (
         <div className="act-grid" style={{ gridTemplateColumns: 'repeat(2, 84px)' }}>
-          <button className="act-btn" onPointerDown={(e) => { e.stopPropagation(); doAction('wave'); }}>WAVE</button>
-          <button className="act-btn" onPointerDown={(e) => { e.stopPropagation(); doAction('dance'); }}>DANCE</button>
-          <button className="act-btn" onPointerDown={(e) => { e.stopPropagation(); doAction('point'); }}>POINT</button>
-          <button className={`act-btn ${run ? 'on' : ''}`} onPointerDown={(e) => { e.stopPropagation(); setRun(!run); }}>RUN</button>
+          <button className="act-btn" onPointerDown={(e) => { e.stopPropagation(); doAction('wave'); }}><PadKey k="Y" show={pad} />WAVE</button>
+          <button className="act-btn" onPointerDown={(e) => { e.stopPropagation(); doAction('dance'); }}><PadKey k="X" show={pad} />DANCE</button>
+          <button className="act-btn" onPointerDown={(e) => { e.stopPropagation(); doAction('point'); }}><PadKey k="B" show={pad} />POINT</button>
+          <button className={`act-btn ${run ? 'on' : ''}`} onPointerDown={(e) => { e.stopPropagation(); setRun(!run); }}><PadKey k="RB" show={pad} />RUN</button>
         </div>
       )}
 

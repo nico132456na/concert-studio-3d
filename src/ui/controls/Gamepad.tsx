@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { input } from '../../performer/state';
 import { useSettings } from '../../state/settingsStore';
 import { toast } from '../../state/uiStore';
@@ -21,7 +21,7 @@ export function useGamepad(onPress: (b: PadButton) => void) {
     let driving = false;
     let running = false;
     const was: Record<number, boolean> = {};
-    const onConnect = (e: GamepadEvent) => toast(`Controller connected: ${e.gamepad.id.split('(')[0].trim() || 'gamepad'}`, 'success');
+    const onConnect = (e: GamepadEvent) => toast(`Controller connected: ${e.gamepad?.id?.split('(')[0].trim() || 'gamepad'}`, 'success');
     window.addEventListener('gamepadconnected', onConnect);
     const loop = () => {
       raf = requestAnimationFrame(loop);
@@ -69,4 +69,29 @@ export function useGamepad(onPress: (b: PadButton) => void) {
       if (running) input.run = false;
     };
   }, []);
+}
+
+const anyPad = () => !!(navigator.getGamepads && Array.from(navigator.getGamepads()).some((p) => p && p.connected));
+
+/** True while a game controller is connected (iOS only reports it after a button is pressed). */
+export function usePadConnected() {
+  const [on, setOn] = useState(anyPad);
+  useEffect(() => {
+    const check = () => setOn(anyPad());
+    window.addEventListener('gamepadconnected', check);
+    window.addEventListener('gamepaddisconnected', check);
+    const t = window.setInterval(check, 2000);
+    return () => {
+      window.removeEventListener('gamepadconnected', check);
+      window.removeEventListener('gamepaddisconnected', check);
+      window.clearInterval(t);
+    };
+  }, []);
+  return on;
+}
+
+/** Small controller-button badge shown on on-screen buttons while a controller is connected. */
+export function PadKey({ k, show }: { k: string; show: boolean }) {
+  if (!show) return null;
+  return <span className="pad-key" aria-hidden="true">{k}</span>;
 }

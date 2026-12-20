@@ -17,7 +17,7 @@ import { manualSave } from '../editor/Chrome';
 import { perform, leadCrowd, interact, challenges, useGig, gig, CROWD_COOLDOWN } from '../../performer/gig';
 import { Trophy } from 'lucide-react';
 import { MoveZone, LookZone } from '../controls/TouchControls';
-import { useGamepad } from '../controls/Gamepad';
+import { useGamepad, usePadConnected, PadKey } from '../controls/Gamepad';
 import { RotateHint } from '../controls/RotateHint';
 import { STAGE_LOOKS, matchStage } from '../../data/stageLooks';
 
@@ -225,6 +225,16 @@ export function PerformerMode() {
   const [clip, setClip] = useState<{ url: string; blob: Blob } | null>(null);
   const [run, setRun] = useState(false);
   const [hud, setHud] = useState(true);
+  const pad = usePadConnected();
+  // the top bar wraps to two rows on narrower iPads: keep the challenge list below whatever height it ends up
+  const topRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const el = topRef.current;
+    if (!el || typeof ResizeObserver === 'undefined') return;
+    const ro = new ResizeObserver(() => el.parentElement?.style.setProperty('--perf-top-h', `${Math.ceil(el.getBoundingClientRect().height)}px`));
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
   useGamepad((btn) => {
     const ui = usePerformer.getState();
     if (btn === 'a') {
@@ -311,8 +321,10 @@ export function PerformerMode() {
     { v: 'stagefront', label: 'Front' },
     { v: 'auto', label: 'Auto' },
   ];
+  const PAD_KEYS: Partial<Record<Action, string>> = { dance: 'X', wave: 'Y', point: 'B' };
   const act = (a: Action, label: string) => (
     <button className={`act-btn ${player.action === a ? 'on' : ''}`} onPointerDown={(e) => { e.stopPropagation(); if (player.action === a && (a === 'dance' || a === 'handsUp')) doAction('none'); else perform(a); }}>
+      {PAD_KEYS[a] && <PadKey k={PAD_KEYS[a]!} show={pad} />}
       {label}
     </button>
   );
@@ -323,7 +335,7 @@ export function PerformerMode() {
         <Viewport mode="performer" arenaId={project.arenaId} />
       </ErrorBoundary>
       <LookZone />
-      <div className="perf-top">
+      <div className="perf-top" ref={topRef}>
         <button className="btn" onClick={exitPerformer} aria-label="Exit performer mode"><X size={18} /> Exit</button>
         <div className="badge" style={{ fontSize: 13, padding: '8px 12px' }}>📍 {pu.location}</div>
         <span className="spacer" />
@@ -354,14 +366,14 @@ export function PerformerMode() {
       )}
 
       <div className="act-grid">
-        <button className="act-btn big" onPointerDown={(e) => { e.stopPropagation(); input.jump = true; }}>JUMP</button>
+        <button className="act-btn big" onPointerDown={(e) => { e.stopPropagation(); input.jump = true; }}><PadKey k="A" show={pad} />JUMP</button>
         {act('dance', 'DANCE')}
         {act('wave', 'WAVE')}
         {act('handsUp', 'HANDS UP')}
         {act('point', 'POINT')}
         {act('pose', 'POSE')}
         {act('bow', 'BOW')}
-        <button className={`act-btn ${run ? 'on' : ''}`} onPointerDown={(e) => { e.stopPropagation(); setRun(!run); }}><Footprints size={16} /> RUN</button>
+        <button className={`act-btn ${run ? 'on' : ''}`} onPointerDown={(e) => { e.stopPropagation(); setRun(!run); }}>{pad ? <PadKey k="RB" show /> : <Footprints size={16} />} RUN</button>
         <button className="act-btn" onPointerDown={(e) => { e.stopPropagation(); player.camYaw += Math.PI; player.yaw += Math.PI; }}><RotateCcw size={16} /> TURN</button>
       </div>
 
