@@ -18,6 +18,8 @@ import { ErrorBoundary, Modal, Toasts } from './ui/components';
 import { useTimelinePlayer } from './ui/showControl';
 import { goHome } from './ui/flow';
 import { loadPeople } from './three/people/kit';
+import { useShow } from './state/showStore';
+import { useWakeLock } from './util/wakeLock';
 
 function Welcome() {
   const done = useSettings((s) => s.tutorialDone);
@@ -54,6 +56,9 @@ export default function App() {
   const screen = useUI((s) => s.screen);
   const settingsOpen = useUI((s) => s.settingsOpen);
   useTimelinePlayer();
+  const playing = useShow((s) => s.playing);
+  // keep the screen on while a show is running or you're playing (controller users may not touch it for minutes)
+  useWakeLock(screen === 'performer' || screen === 'life' || screen === 'live' || playing);
   useEffect(() => {
     startAutosave();
     // warm up the realistic character models in the background so the performer is ready on arrival
