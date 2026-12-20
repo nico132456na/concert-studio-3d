@@ -17,6 +17,7 @@ import { manualSave } from '../editor/Chrome';
 import { perform, leadCrowd, interact, challenges, useGig, gig, CROWD_COOLDOWN } from '../../performer/gig';
 import { Trophy } from 'lucide-react';
 import { MoveZone, LookZone } from '../controls/TouchControls';
+import { useCareer } from '../../life/careerStore';
 import { useGamepad, usePadConnected, PadKey } from '../controls/Gamepad';
 import { RotateHint } from '../controls/RotateHint';
 import { STAGE_LOOKS, matchStage } from '../../data/stageLooks';
@@ -227,6 +228,9 @@ export function PerformerMode() {
   const [run, setRun] = useState(false);
   const [hud, setHud] = useState(true);
   const pad = usePadConnected();
+  // a stray tap on Exit mid-show would end (and in Career, score) the gig — ask first once you've really performed
+  const [confirmExit, setConfirmExit] = useState(false);
+  const requestExit = () => (gig.stageTime > 10 ? setConfirmExit(true) : exitPerformer());
   // the top bar wraps to two rows on narrower iPads: keep the challenge list below whatever height it ends up
   const topRef = useRef<HTMLDivElement>(null);
   useEffect(() => {
@@ -337,7 +341,7 @@ export function PerformerMode() {
       </ErrorBoundary>
       <LookZone />
       <div className="perf-top" ref={topRef}>
-        <button className="btn" onClick={exitPerformer} aria-label="Exit performer mode"><X size={18} /> Exit</button>
+        <button className="btn" onClick={requestExit} aria-label="Exit performer mode"><X size={18} /> Exit</button>
         <div className="badge" style={{ fontSize: 13, padding: '8px 12px' }}>📍 {pu.location}</div>
         <span className="spacer" />
         <ScrollSeg className="view-seg">
@@ -360,6 +364,24 @@ export function PerformerMode() {
 
       <MoveZone />
       <RotateHint />
+      {confirmExit && (
+        <Modal
+          title="End the show?"
+          onClose={() => setConfirmExit(false)}
+          footer={
+            <>
+              <button className="btn" onClick={() => setConfirmExit(false)}>Keep performing</button>
+              <button className="btn primary" onClick={() => { setConfirmExit(false); exitPerformer(); }}>End show</button>
+            </>
+          }
+        >
+          <p style={{ margin: 0 }}>
+            You've been on stage for {Math.floor(gig.stageTime / 60)}:{String(Math.floor(gig.stageTime % 60)).padStart(2, '0')}. Ending now finishes the show
+            {useCareer.getState().live ? ' and scores it for your career.' : ' and shows your report.'}
+          </p>
+        </Modal>
+      )}
+
       {!hud && (
         <button className="hud-show" onClick={() => setHud(true)} aria-label="Show controls">
           <Eye size={18} /> Controls
