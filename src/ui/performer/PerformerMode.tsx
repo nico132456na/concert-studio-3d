@@ -18,7 +18,7 @@ import { perform, leadCrowd, interact, challenges, useGig, gig, CROWD_COOLDOWN }
 import { Trophy } from 'lucide-react';
 import { MoveZone, LookZone } from '../controls/TouchControls';
 import { useCareer } from '../../life/careerStore';
-import { useGamepad, usePadConnected, PadKey } from '../controls/Gamepad';
+import { useGamepad, usePadConnected, PadKey, cycle, toggleSettings } from '../controls/Gamepad';
 import { RotateHint } from '../controls/RotateHint';
 import { STAGE_LOOKS, matchStage } from '../../data/stageLooks';
 import { ScrollSeg } from '../controls/ScrollSeg';
@@ -250,6 +250,13 @@ export function PerformerMode() {
     else if (btn === 'b') perform('point');
     else if (btn === 'left') player.camYaw += 0.7;
     else if (btn === 'right') player.camYaw -= 0.7;
+    else if (btn === 'menu') toggleSettings();
+    else if (btn === 'view') setHud((h) => !h);
+    else if (btn === 'up' || btn === 'down') {
+      const cam = cycle(cams, ui.cam, btn === 'down' ? 1 : -1);
+      ui.set({ cam, wardrobe: false });
+      rememberCam(cam);
+    }
   });
 
   useEffect(() => {

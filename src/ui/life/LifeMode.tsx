@@ -8,7 +8,7 @@ import { lifeActions } from '../../life/actions';
 import { input, doAction, player } from '../../performer/state';
 import { Swatches, SKINS, HAIRS, TOPS, BOTTOMS, COLORS } from '../performer/PerformerMode';
 import { MoveZone, LookZone } from '../controls/TouchControls';
-import { useGamepad, usePadConnected, PadKey } from '../controls/Gamepad';
+import { useGamepad, usePadConnected, PadKey, cycle, toggleSettings } from '../controls/Gamepad';
 import { RotateHint } from '../controls/RotateHint';
 import { STAGE_LOOKS } from '../../data/stageLooks';
 import { ShowPicker } from './ShowPicker';
@@ -113,6 +113,8 @@ export function LifeMode() {
     else if (btn === 'b') doAction('point');
     else if (btn === 'left') player.camYaw += 0.7;
     else if (btn === 'right') player.camYaw -= 0.7;
+    else if (btn === 'menu') toggleSettings();
+    else if (btn === 'up' || btn === 'down') st.set({ cam: cycle(cams, st.cam, btn === 'down' ? 1 : -1) });
   });
 
   useEffect(() => {

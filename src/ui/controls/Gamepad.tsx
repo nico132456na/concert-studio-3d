@@ -1,11 +1,23 @@
 import { useEffect, useRef, useState } from 'react';
 import { input } from '../../performer/state';
 import { useSettings } from '../../state/settingsStore';
-import { toast } from '../../state/uiStore';
+import { toast, useUI } from '../../state/uiStore';
 
 /** Standard-mapping button names we use. */
-export type PadButton = 'a' | 'b' | 'x' | 'y' | 'left' | 'right';
-const BTN: Record<number, PadButton> = { 0: 'a', 1: 'b', 2: 'x', 3: 'y', 14: 'left', 15: 'right' };
+export type PadButton = 'a' | 'b' | 'x' | 'y' | 'left' | 'right' | 'up' | 'down' | 'view' | 'menu';
+const BTN: Record<number, PadButton> = { 0: 'a', 1: 'b', 2: 'x', 3: 'y', 8: 'view', 9: 'menu', 12: 'up', 13: 'down', 14: 'left', 15: 'right' };
+
+/** Next/previous entry of a camera list, wrapping around. */
+export function cycle<T>(list: { v: T }[], cur: T, dir: 1 | -1): T {
+  const i = list.findIndex((c) => c.v === cur);
+  return list[(i + dir + list.length) % list.length].v;
+}
+
+/** Menu button: open or close Settings (works as a pause menu). */
+export function toggleSettings() {
+  const ui = useUI.getState();
+  ui.set({ settingsOpen: !ui.settingsOpen });
+}
 const DEAD = 0.18;
 
 /**
