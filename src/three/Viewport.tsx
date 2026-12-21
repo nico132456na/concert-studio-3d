@@ -1,5 +1,6 @@
 import { memo, Suspense, useEffect, useMemo, useState } from 'react';
 import * as THREE from 'three';
+import { useContextRecovery, ContextLostOverlay } from './ContextRecovery';
 import { useFrameloop, FrameLimiter } from './FrameLimiter';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import { Grid, PerformanceMonitor, Html } from '@react-three/drei';
@@ -212,6 +213,7 @@ export const Viewport = memo(function Viewport({ mode, arenaId }: { mode: Viewpo
   const graphics = useSettings((s) => s.graphics);
   const setEffective = useSettings((s) => s.setEffective);
   const q = QUALITY[quality];
+  const ctx = useContextRecovery();
   // adaptive resolution: scale the pixel ratio first, only then drop a quality tier (auto mode)
   const [dprScale, setDprScale] = useState(1);
   const maxDpr = Math.min(q.dpr, window.devicePixelRatio || 1);
@@ -223,9 +225,10 @@ export const Viewport = memo(function Viewport({ mode, arenaId }: { mode: Viewpo
     ui.select([]);
   };
   return (
+    <>
     <Canvas
       frameloop={frameloop}
-      key={quality}
+      key={`${quality}-${ctx.gen}`}
       className="viewport-canvas"
       dpr={Math.max(0.75, maxDpr * dprScale)}
       shadows={q.shadows ? 'soft' : false}
@@ -233,6 +236,7 @@ export const Viewport = memo(function Viewport({ mode, arenaId }: { mode: Viewpo
       onCreated={({ gl }) => {
         gl.toneMapping = THREE.ACESFilmicToneMapping;
         gl.toneMappingExposure = 1.05;
+        ctx.attach(gl.domElement);
       }}
       onPointerMissed={onMissed}
       style={{ touchAction: 'none' }}
@@ -253,5 +257,7 @@ export const Viewport = memo(function Viewport({ mode, arenaId }: { mode: Viewpo
         <Scene mode={mode} arenaId={arenaId} />
       </Suspense>
     </Canvas>
+    <ContextLostOverlay lost={ctx.lost} onRestart={ctx.restart} />
+    </>
   );
 });

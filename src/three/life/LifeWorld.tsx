@@ -1,5 +1,6 @@
 import { Suspense, useEffect, useRef } from 'react';
 import * as THREE from 'three';
+import { useContextRecovery, ContextLostOverlay } from '../ContextRecovery';
 import { useFrameloop, FrameLimiter } from '../FrameLimiter';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import { EffectComposer, Bloom, Vignette } from '@react-three/postprocessing';
@@ -194,8 +195,11 @@ export function LifeWorld() {
   const frameloop = useFrameloop();
   const graphics = useSettings((s) => s.effective);
   const q = QUALITY[graphics];
+  const ctx = useContextRecovery();
   return (
+    <>
     <Canvas
+      key={ctx.gen}
       frameloop={frameloop}
       className="viewport-canvas"
       dpr={[1, Math.min(q.dpr, window.devicePixelRatio || 1)]}
@@ -204,6 +208,7 @@ export function LifeWorld() {
       onCreated={({ gl }) => {
         gl.toneMapping = THREE.ACESFilmicToneMapping;
         gl.toneMappingExposure = 1.1;
+        ctx.attach(gl.domElement);
       }}
       style={{ touchAction: 'none' }}
     >
@@ -218,6 +223,8 @@ export function LifeWorld() {
         )}
       </Suspense>
     </Canvas>
+    <ContextLostOverlay lost={ctx.lost} onRestart={ctx.restart} />
+    </>
   );
 }
 
