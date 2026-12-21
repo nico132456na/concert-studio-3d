@@ -452,3 +452,5 @@ button { font-family: inherit; color: inherit; }
 .view-seg.more-r { -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 36px), transparent); mask-image: linear-gradient(to right, #000 calc(100% - 36px), transparent); }
 .view-seg.more-l { -webkit-mask-image: linear-gradient(to left, #000 calc(100% - 36px), transparent); mask-image: linear-gradient(to left, #000 calc(100% - 36px), transparent); }
 .view-seg.more-l.more-r { -webkit-mask-image: linear-gradient(to right, transparent, #000 36px, #000 calc(100% - 36px), transparent); mask-image: linear-gradient(to right, transparent, #000 36px, #000 calc(100% - 36px), transparent); }
+.install-hint { position: absolute; right: calc(var(--safe-r) + 16px); bottom: calc(var(--safe-b) + 16px); z-index: 45; display: flex; align-items: center; gap: 10px; padding: 8px 8px 8px 14px; border-radius: 14px; background: rgba(14,15,18,0.86); border: 1px solid var(--line-2); font-size: 14px; max-width: min(420px, calc(100vw - 32px)); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); }
+.install-hint-icon { flex: none; color: #4da3ff; }

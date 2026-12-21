@@ -12,6 +12,7 @@ import { useAutoShow } from '../useAutoShow';
 import { lastProjectId } from '../../storage/autosave';
 import { listProjects } from '../../storage/db';
 import type { ProjectMeta } from '../../types';
+import { InstallHint } from '../controls/InstallHint';
 
 export function MainMenu() {
   const set = useUI((s) => s.set);
@@ -49,6 +50,7 @@ export function MainMenu() {
     <div className="fill">
       <ErrorBoundary label="3D preview">{ready && <Viewport mode="menu" arenaId="megadome" />}</ErrorBoundary>
       <div className="menu-shade" />
+      <InstallHint />
       <div className="menu">
         <div className="brand">Concert Studio</div>
         <div className="brand-title">
