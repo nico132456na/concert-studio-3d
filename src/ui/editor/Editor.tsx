@@ -9,6 +9,7 @@ import { TopBar, Toolbar, CameraMenu, manualSave } from './Chrome';
 import { LibraryPanel, LayersPanel } from './LeftPanel';
 import { RightPanel } from './RightPanel';
 import { LightingDesk } from './LightingDesk';
+import { useTapUndo } from './useTapUndo';
 
 const HINTS: Record<string, string> = {
   select: 'Tap to select · drag empty space to look around',
@@ -22,6 +23,7 @@ export function Editor() {
   const ui = useUI();
   const saveErr = useSave((s) => s.error);
   const saveStatus = useSave((s) => s.status);
+  useTapUndo();
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
