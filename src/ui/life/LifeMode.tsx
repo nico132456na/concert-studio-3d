@@ -8,6 +8,7 @@ import { lifeActions } from '../../life/actions';
 import { input, doAction, player } from '../../performer/state';
 import { Swatches, SKINS, HAIRS, TOPS, BOTTOMS, COLORS } from '../performer/PerformerMode';
 import { MoveZone, LookZone } from '../controls/TouchControls';
+import { useMoveKeys } from '../controls/useMoveKeys';
 import { useGamepad, usePadConnected, PadKey, cycle, toggleSettings } from '../controls/Gamepad';
 import { RotateHint } from '../controls/RotateHint';
 import { STAGE_LOOKS } from '../../data/stageLooks';
@@ -121,34 +122,11 @@ export function LifeMode() {
     input.run = run;
   }, [run]);
 
-  // keyboard: WASD / arrows, Shift run, E interact, V camera
-  useEffect(() => {
-    const keys = new Set<string>();
-    const apply = () => {
-      input.moveY = (keys.has('w') || keys.has('arrowup') ? 1 : 0) - (keys.has('s') || keys.has('arrowdown') ? 1 : 0);
-      input.moveX = (keys.has('d') || keys.has('arrowright') ? 1 : 0) - (keys.has('a') || keys.has('arrowleft') ? 1 : 0);
-      input.run = keys.has('shift') || run;
-    };
-    const down = (e: KeyboardEvent) => {
-      if ((e.target as HTMLElement)?.tagName === 'INPUT') return;
-      const k = e.key.toLowerCase();
-      if (k === 'e') useLife.getState().prompt?.actions[0]?.run();
-      if (k === 'q') input.lookDX -= 40;
-      keys.add(k);
-      apply();
-    };
-    const up = (e: KeyboardEvent) => {
-      keys.delete(e.key.toLowerCase());
-      apply();
-    };
-    window.addEventListener('keydown', down);
-    window.addEventListener('keyup', up);
-    return () => {
-      window.removeEventListener('keydown', down);
-      window.removeEventListener('keyup', up);
-      input.moveX = input.moveY = 0;
-    };
-  }, [run]);
+  // keyboard: WASD / arrows, Shift run, E interact, Q look
+  useMoveKeys(run, (k, repeat) => {
+    if (k === 'q') input.lookDX -= 40;
+    if (k === 'e' && !repeat) useLife.getState().prompt?.actions[0]?.run();
+  });
 
   const snap = async () => {
     const url = screenshot();

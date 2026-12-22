@@ -18,6 +18,7 @@ import { perform, leadCrowd, interact, challenges, useGig, gig, CROWD_COOLDOWN }
 import { Trophy } from 'lucide-react';
 import { MoveZone, LookZone } from '../controls/TouchControls';
 import { useCareer } from '../../life/careerStore';
+import { useMoveKeys } from '../controls/useMoveKeys';
 import { useGamepad, usePadConnected, PadKey, cycle, toggleSettings } from '../controls/Gamepad';
 import { RotateHint } from '../controls/RotateHint';
 import { STAGE_LOOKS, matchStage } from '../../data/stageLooks';
@@ -263,38 +264,16 @@ export function PerformerMode() {
     input.run = run;
   }, [run]);
 
-  // keyboard (PC): WASD / arrows, Shift run, Space jump, 1-6 actions, V camera
-  useEffect(() => {
-    const keys = new Set<string>();
-    const apply = () => {
-      input.moveY = (keys.has('w') || keys.has('arrowup') ? 1 : 0) - (keys.has('s') || keys.has('arrowdown') ? 1 : 0);
-      input.moveX = (keys.has('d') || keys.has('arrowright') ? 1 : 0) - (keys.has('a') || keys.has('arrowleft') ? 1 : 0);
-      input.run = keys.has('shift') || run;
-    };
-    const down = (e: KeyboardEvent) => {
-      const k = e.key.toLowerCase();
-      if ((e.target as HTMLElement)?.tagName === 'INPUT') return;
-      if (k === ' ') input.jump = true;
-      const acts: Record<string, Action> = { '1': 'dance', '2': 'wave', '3': 'handsUp', '4': 'point', '5': 'bow' };
-      if (acts[k]) perform(acts[k]);
-      if (k === 'v') usePerformer.getState().set({ cam: usePerformer.getState().cam === 'first' ? 'third' : 'first' });
-      if (k === 'q') input.lookDX -= 40;
-      if (k === 'e') input.lookDX += 40;
-      keys.add(k);
-      apply();
-    };
-    const up = (e: KeyboardEvent) => {
-      keys.delete(e.key.toLowerCase());
-      apply();
-    };
-    window.addEventListener('keydown', down);
-    window.addEventListener('keyup', up);
-    return () => {
-      window.removeEventListener('keydown', down);
-      window.removeEventListener('keyup', up);
-      input.moveX = input.moveY = 0;
-    };
-  }, [run]);
+  // keyboard: WASD / arrows, Shift run, Space jump, 1-5 actions, V camera, Q/E look
+  useMoveKeys(run, (k, repeat) => {
+    if (k === 'q') input.lookDX -= 40;
+    if (k === 'e') input.lookDX += 40;
+    if (repeat) return; // holding a key down does one jump / move, not a stream of them
+    if (k === ' ') input.jump = true;
+    const acts: Record<string, Action> = { '1': 'dance', '2': 'wave', '3': 'handsUp', '4': 'point', '5': 'bow' };
+    if (acts[k]) perform(acts[k]);
+    if (k === 'v') usePerformer.getState().set({ cam: usePerformer.getState().cam === 'first' ? 'third' : 'first' });
+  });
 
   if (!project) return null;
 
