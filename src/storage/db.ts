@@ -24,12 +24,39 @@ function open(): Promise<IDBDatabase> {
       if (!db.objectStoreNames.contains('media')) db.createObjectStore('media');
       if (!db.objectStoreNames.contains('library')) db.createObjectStore('library');
     };
-    req.onsuccess = () => resolve(req.result);
+    req.onsuccess = () => {
+      const db = req.result;
+      // the browser closed it on us (iPad Safari does this to backgrounded pages): reopen on next use
+      db.onclose = () => (dbPromise = null);
+      resolve(db);
+    };
     req.onerror = () => reject(new StorageError(req.error?.message ?? 'Could not open storage'));
     req.onblocked = () => reject(new StorageError('Storage is blocked by another tab'));
   });
   dbPromise.catch(() => (dbPromise = null));
   return dbPromise;
+}
+
+/**
+ * Run a storage operation, reopening the database and retrying once if it fails. iPad Safari can kill the
+ * connection while the app is in the background without always firing `close`, after which every request on it
+ * fails until the page is reloaded. Operations must be safe to repeat (they're all whole-record reads/puts/deletes).
+ */
+async function withDb<T>(fn: (db: IDBDatabase) => Promise<T>): Promise<T> {
+  const conn = open();
+  const db = await conn;
+  try {
+    return await fn(db);
+  } catch (e) {
+    if (e instanceof StorageError && e.quota) throw e;
+    if (dbPromise === conn) dbPromise = null;
+    try {
+      db.close();
+    } catch {
+      /* already gone */
+    }
+    return fn(await open());
+  }
 }
 
 function wrap<T>(req: IDBRequest<T>): Promise<T> {
@@ -67,53 +94,58 @@ export function metaOf(p: Project, thumbnail?: string): ProjectMeta {
 }
 
 export async function saveProject(p: Project, thumbnail?: string) {
-  const db = await open();
-  const tx = db.transaction(['projects', 'meta'], 'readwrite');
-  let thumb = thumbnail;
-  if (!thumb) {
-    const old = await wrap(tx.objectStore('meta').get(p.id)).catch(() => undefined);
-    thumb = (old as ProjectMeta | undefined)?.thumbnail;
-  }
-  tx.objectStore('projects').put(p);
-  tx.objectStore('meta').put(metaOf(p, thumb));
-  await txDone(tx);
+  return withDb(async (db) => {
+    const tx = db.transaction(['projects', 'meta'], 'readwrite');
+    let thumb = thumbnail;
+    if (!thumb) {
+      const old = await wrap(tx.objectStore('meta').get(p.id)).catch(() => undefined);
+      thumb = (old as ProjectMeta | undefined)?.thumbnail;
+    }
+    tx.objectStore('projects').put(p);
+    tx.objectStore('meta').put(metaOf(p, thumb));
+    await txDone(tx);
+  });
 }
 
 export async function loadProject(id: string): Promise<Project | undefined> {
-  const db = await open();
-  return wrap(db.transaction('projects').objectStore('projects').get(id));
+  return withDb(async (db) => {
+    return wrap(db.transaction('projects').objectStore('projects').get(id));
+  });
 }
 
 export async function listProjects(): Promise<ProjectMeta[]> {
-  const db = await open();
-  const all = (await wrap(db.transaction('meta').objectStore('meta').getAll())) as ProjectMeta[];
-  return all.sort((a, b) => b.updatedAt - a.updatedAt);
+  return withDb(async (db) => {
+    const all = (await wrap(db.transaction('meta').objectStore('meta').getAll())) as ProjectMeta[];
+    return all.sort((a, b) => b.updatedAt - a.updatedAt);
+  });
 }
 
 export async function deleteProject(id: string) {
-  const db = await open();
-  const tx = db.transaction(['projects', 'meta'], 'readwrite');
-  tx.objectStore('projects').delete(id);
-  tx.objectStore('meta').delete(id);
-  await txDone(tx);
+  return withDb(async (db) => {
+    const tx = db.transaction(['projects', 'meta'], 'readwrite');
+    tx.objectStore('projects').delete(id);
+    tx.objectStore('meta').delete(id);
+    await txDone(tx);
+  });
 }
 
 export async function putMedia(id: string, blob: Blob) {
-  const db = await open();
-  const tx = db.transaction('media', 'readwrite');
-  tx.objectStore('media').put(blob, id);
-  await txDone(tx);
+  return withDb(async (db) => {
+    const tx = db.transaction('media', 'readwrite');
+    tx.objectStore('media').put(blob, id);
+    await txDone(tx);
+  });
 }
 
 export async function getMedia(id: string): Promise<Blob | undefined> {
-  const db = await open();
-  return wrap(db.transaction('media').objectStore('media').get(id));
+  return withDb(async (db) => {
+    return wrap(db.transaction('media').objectStore('media').get(id));
+  });
 }
 
 export async function getLibrary<T>(key: string, fallback: T): Promise<T> {
   try {
-    const db = await open();
-    const v = await wrap(db.transaction('library').objectStore('library').get(key));
+    const v = await withDb((db) => wrap(db.transaction('library').objectStore('library').get(key)));
     return (v as T) ?? fallback;
   } catch {
     return fallback;
@@ -121,10 +153,11 @@ export async function getLibrary<T>(key: string, fallback: T): Promise<T> {
 }
 
 export async function setLibrary(key: string, value: unknown) {
-  const db = await open();
-  const tx = db.transaction('library', 'readwrite');
-  tx.objectStore('library').put(value, key);
-  await txDone(tx);
+  return withDb(async (db) => {
+    const tx = db.transaction('library', 'readwrite');
+    tx.objectStore('library').put(value, key);
+    await txDone(tx);
+  });
 }
 
 export async function storageInfo(): Promise<{ usage: number; quota: number; persisted: boolean } | null> {
