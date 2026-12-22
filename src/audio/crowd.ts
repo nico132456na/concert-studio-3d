@@ -1,3 +1,4 @@
+import { autoResume } from './autoResume';
 /**
  * Synthesized crowd ambience (no audio files): filtered noise beds whose level follows
  * the crowd's excitement, with short "roar" swells for big moments.
@@ -144,10 +145,4 @@ export const crowd = {
   },
 };
 
-// pause sound while the app is in the background (switching apps, locked screen)
-if (typeof document !== 'undefined')
-  document.addEventListener('visibilitychange', () => {
-    if (!ctx) return;
-    if (document.visibilityState === 'hidden') ctx.suspend().catch(() => {});
-    else ctx.resume().catch(() => {});
-  });
+autoResume(() => ctx);

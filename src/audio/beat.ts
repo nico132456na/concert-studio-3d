@@ -1,3 +1,4 @@
+import { autoResume } from './autoResume';
 /**
  * A tiny synthesized backing beat for Live Mode (no audio files needed).
  * Kick / hat / bass loop scheduled with the Web Audio clock.
@@ -184,10 +185,4 @@ export function testSpeaker(kind: string, x: number) {
   src.stop(t + len);
 }
 
-// pause sound while the app is in the background (switching apps, locked screen)
-if (typeof document !== 'undefined')
-  document.addEventListener('visibilitychange', () => {
-    if (!ctx) return;
-    if (document.visibilityState === 'hidden') ctx.suspend().catch(() => {});
-    else ctx.resume().catch(() => {});
-  });
+autoResume(() => ctx);
