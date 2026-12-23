@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Eye, EyeOff, RotateCcw, SlidersHorizontal, X, Map as MapIcon, Shirt, Camera, Circle, Square, Play, Pause, SkipForward, Moon, ArrowUpCircle, DoorOpen, Undo2, Save, Trash2, Footprints } from 'lucide-react';
+import { ChevronDown, ChevronUp, Eye, EyeOff, RotateCcw, SlidersHorizontal, X, Map as MapIcon, Shirt, Camera, Circle, Square, Play, Pause, SkipForward, Moon, ArrowUpCircle, DoorOpen, Undo2, Save, Trash2, Footprints } from 'lucide-react';
 import { Viewport } from '../../three/Viewport';
 import { ErrorBoundary, Modal, Seg, Toggle, PromptModal } from '../components';
 import { useProject } from '../../state/projectStore';
@@ -195,14 +195,33 @@ function CrowdStrip() {
   );
 }
 
+const CHALLENGES_KEY = 'cs3d-challenges-open';
+
 function Challenges() {
   useGig((s) => s.tick);
-  const [open, setOpen] = useState(window.innerWidth > 900);
+  // open by default where there's room, then however the player last left it
+  const [open, setOpen] = useState(() => {
+    try {
+      const v = localStorage.getItem(CHALLENGES_KEY);
+      if (v) return v === '1';
+    } catch {
+      /* storage unavailable */
+    }
+    return window.innerWidth > 900;
+  });
+  const toggle = () => {
+    setOpen(!open);
+    try {
+      localStorage.setItem(CHALLENGES_KEY, open ? '0' : '1');
+    } catch {
+      /* storage unavailable */
+    }
+  };
   const list = challenges();
   const done = list.filter((c) => c.progress >= 1).length;
   return (
     <div className="challenges">
-      <button className="btn small" onClick={() => setOpen(!open)}><Trophy size={15} /> Challenges {done}/{list.length}</button>
+      <button className="btn small" onClick={toggle} aria-expanded={open}><Trophy size={15} /> Challenges {done}/{list.length} {open ? <ChevronUp size={15} /> : <ChevronDown size={15} />}</button>
       {open && (
         <div className="challenge-list">
           {list.map((c) => (
@@ -343,7 +362,7 @@ export function PerformerMode() {
         <Viewport mode="performer" arenaId={project.arenaId} />
       </ErrorBoundary>
       <LookZone />
-      <div className="perf-top" ref={topRef}>
+      <div className="perf-top perf-top-row" ref={topRef}>
         <button className="btn" onClick={requestExit} aria-label="Exit performer mode"><X size={18} /> Exit</button>
         <div className="badge" style={{ fontSize: 13, padding: '8px 12px' }}>📍 {pu.location}</div>
         <span className="spacer" />

@@ -464,3 +464,12 @@ button { font-family: inherit; color: inherit; }
   .topbar .view-seg .hide-md { display: block; }
   .topbar ~ .float-hint, .topbar ~ .banner { top: calc(var(--safe-t) + 146px); }
 }
+
+/* performer top bar on iPad landscape: stay on one row, the camera bar scrolls in whatever space is left */
+@media (min-width: 1000px) {
+  .perf-top-row { flex-wrap: nowrap; }
+  .perf-top-row > * { flex: none; }
+  .perf-top-row > .spacer { flex: 1 1 0; }
+  .perf-top-row > .view-seg { flex: 0 1 auto; min-width: 160px; max-width: 700px; }
+  .perf-top-row > .badge { max-width: 200px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-transform: none; letter-spacing: 0; }
+}
