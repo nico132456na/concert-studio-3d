@@ -3,7 +3,6 @@ import { crowd } from '../audio/crowd';
 import { beatStream } from '../audio/beat';
 
 let rec: MediaRecorder | null = null;
-let chunks: Blob[] = [];
 
 export function canRecord() {
   return typeof MediaRecorder !== 'undefined' && !!capture.gl && typeof (capture.gl.domElement as any).captureStream === 'function';
@@ -14,36 +13,46 @@ function pickType() {
   return types.find((t) => (MediaRecorder as any).isTypeSupported?.(t)) ?? '';
 }
 
-/** Records the 3D view (plus crowd and beat audio where available). */
-export function startRecording(): boolean {
+/**
+ * Records the 3D view (plus crowd and beat audio where available). `onDone` gets the clip however the recording
+ * ends: the stop button, the browser stopping it (iPad app switching), or the 3D view being lost and rebuilt.
+ */
+export function startRecording(onDone: (clip: Blob | null) => void): boolean {
   if (!canRecord() || rec) return false;
   const canvas = capture.gl!.domElement as HTMLCanvasElement & { captureStream: (fps: number) => MediaStream };
   const stream = canvas.captureStream(30);
+  const video = stream.getVideoTracks();
   for (const s of [crowd.stream(), beatStream()]) s?.getAudioTracks().forEach((t) => stream.addTrack(t));
   const type = pickType();
+  let r: MediaRecorder;
   try {
-    rec = new MediaRecorder(stream, type ? { mimeType: type, videoBitsPerSecond: 6_000_000 } : undefined);
+    try {
+      r = new MediaRecorder(stream, type ? { mimeType: type, videoBitsPerSecond: 6_000_000 } : undefined);
+    } catch {
+      r = new MediaRecorder(stream);
+    }
+    r.start(500);
   } catch {
-    rec = new MediaRecorder(stream);
+    video.forEach((t) => t.stop());
+    return false;
   }
-  chunks = [];
-  rec.ondataavailable = (e) => e.data.size && chunks.push(e.data);
-  rec.start(500);
+  rec = r;
+  const chunks: Blob[] = [];
+  r.ondataavailable = (e) => e.data.size && chunks.push(e.data);
+  canvas.addEventListener('webglcontextlost', stopRecording); // frames would freeze from here on
+  r.onstop = () => {
+    canvas.removeEventListener('webglcontextlost', stopRecording);
+    video.forEach((t) => t.stop()); // audio tracks belong to the crowd / beat, leave them running
+    if (rec === r) rec = null;
+    const blob = new Blob(chunks, { type: r.mimeType || 'video/webm' });
+    onDone(blob.size ? blob : null);
+  };
   return true;
 }
 
-export function stopRecording(): Promise<Blob | null> {
-  return new Promise((resolve) => {
-    if (!rec) return resolve(null);
-    const r = rec;
-    r.onstop = () => {
-      const blob = new Blob(chunks, { type: r.mimeType || 'video/webm' });
-      rec = null;
-      chunks = [];
-      resolve(blob.size ? blob : null);
-    };
-    r.stop();
-  });
+/** Ask the recording to finish; the clip arrives through `onDone`. */
+export function stopRecording() {
+  if (rec && rec.state !== 'inactive') rec.stop();
 }
 
 export function screenshot(): string | null {

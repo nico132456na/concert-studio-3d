@@ -231,7 +231,23 @@ export function PerformerMode() {
   const pad = usePadConnected();
   // a stray tap on Exit mid-show would end (and in Career, score) the gig — ask first once you've really performed
   const [confirmExit, setConfirmExit] = useState(false);
-  const requestExit = () => (gig.stageTime > 10 ? setConfirmExit(true) : exitPerformer());
+  const requestExit = () => {
+    if (usePerformer.getState().recording) {
+      // leaving now would throw the video away: finish it first so it can be saved
+      stopRecording();
+      return toast('Recording stopped. Save your clip, then tap Exit again');
+    }
+    if (gig.stageTime > 10) setConfirmExit(true);
+    else exitPerformer();
+  };
+  const alive = useRef(true);
+  useEffect(() => {
+    alive.current = true;
+    return () => {
+      alive.current = false;
+      stopRecording(); // left some other way: never leave a recorder running
+    };
+  }, []);
   // the top bar wraps to two rows on narrower iPads: keep the challenge list below whatever height it ends up
   const topRef = useRef<HTMLDivElement>(null);
   useEffect(() => {
@@ -277,16 +293,17 @@ export function PerformerMode() {
 
   if (!project) return null;
 
-  const toggleRec = async () => {
-    if (pu.recording) {
-      const blob = await stopRecording();
-      pu.set({ recording: false });
+  const toggleRec = () => {
+    if (pu.recording) return stopRecording();
+    const ok = startRecording((blob) => {
+      usePerformer.getState().set({ recording: false });
+      if (!alive.current) return;
       if (blob) setClip({ blob, url: URL.createObjectURL(blob) });
       else toast('Nothing was recorded', 'error');
-    } else if (startRecording()) {
-      pu.set({ recording: true });
-      toast('Recording… tap ■ to stop');
-    } else toast('Recording is not supported in this browser', 'error');
+    });
+    if (!ok) return toast('Recording is not supported in this browser', 'error');
+    pu.set({ recording: true });
+    toast('Recording… tap ■ to stop');
   };
   const snap = async () => {
     const url = screenshot();
