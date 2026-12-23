@@ -1,3 +1,4 @@
+import { ScrollSeg } from '../controls/ScrollSeg';
 import { useEffect, useState } from 'react';
 import { Play, Pause, RotateCcw, SkipForward, X, Save, Moon, PersonStanding } from 'lucide-react';
 import { enterPerformer } from '../../performer/flow';
@@ -116,13 +117,13 @@ export function LiveMode() {
           )}
         </div>
         <div className="live-tray">
-          <div className="tabs">
+          <ScrollSeg className="tabs">
             {(['scenes', 'visuals', 'camera', 'lights', 'fx'] as Tray[]).map((t) => (
               <button key={t} className={`tab ${tray === t ? 'on' : ''}`} onClick={() => setTray(t)}>
                 {{ scenes: 'LIGHTING SCENES', visuals: 'LED VISUALS', camera: 'CAMERA', lights: 'LIGHTING CONTROL', fx: 'STAGE FX' }[t]}
               </button>
             ))}
-          </div>
+          </ScrollSeg>
           {tray === 'scenes' && (
             <div className="pad-row">
               {project.scenes.length === 0 && <div className="hint" style={{ padding: 12 }}>Press PLAY to auto-create a show, or record scenes in the lighting console.</div>}

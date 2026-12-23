@@ -1,3 +1,4 @@
+import { ScrollSeg } from '../controls/ScrollSeg';
 import { useEffect, useState } from 'react';
 import { X, Play, Pause, RotateCcw, Plus, Copy, Pencil, Trash2, ChevronUp, ChevronDown, ChevronLeft, ChevronRight, Circle, Wand2, Square } from 'lucide-react';
 import { useUI, toast } from '../../state/uiStore';
@@ -517,13 +518,13 @@ export function LightingDesk() {
         </div>
       ) : (
         <>
-          <div className="tabs">
+          <ScrollSeg className="tabs">
             {TABS.map((t) => (
               <button key={t.id} className={`tab ${tab === t.id ? 'on' : ''}`} onClick={() => setTab(t.id)}>
                 {t.label}
               </button>
             ))}
-          </div>
+          </ScrollSeg>
           <div className="desk-body">
             <FixtureSidebar />
             <div className="desk-main">

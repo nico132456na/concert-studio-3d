@@ -363,7 +363,7 @@ export function Person({ look, followPlayer = true, driver, role = 'free', gestu
   const key = JSON.stringify(look);
   const rig = useMemo(() => (k ? new PersonRig(k, look) : null), [k, key]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => () => rig?.dispose(), [rig]);
-  const air = useMemo(() => ({ was: true }), []);
+  const air = useMemo(() => ({ was: false }), []);
 
   useFrame((_, rawDt) => {
     if (!rig) return;

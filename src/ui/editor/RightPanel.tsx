@@ -1,3 +1,4 @@
+import { ScrollSeg } from '../controls/ScrollSeg';
 import { useMemo, useRef, useState } from 'react';
 import {
   X, Copy, Trash2, Eye, Lock, Unlock, RotateCcw, Group, Ungroup, FlipHorizontal2, AlignCenterVertical, Crosshair, ArrowUp, ArrowDown, ArrowLeft, ArrowRight, ChevronsUp, ChevronsDown, ImagePlus, Save, Volume2,
@@ -380,13 +381,13 @@ export function RightPanel() {
         </button>
       </div>
       {visible.length > 1 && (
-        <div className="tabs">
+        <ScrollSeg className="tabs">
           {visible.map((t) => (
             <button key={t.id} className={`tab ${active === t.id ? 'on' : ''}`} onClick={() => set({ rightTab: t.id })}>
               {t.label}
             </button>
           ))}
-        </div>
+        </ScrollSeg>
       )}
       <div className="panel-body">
         {!visible.length && (

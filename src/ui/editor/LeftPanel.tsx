@@ -1,3 +1,4 @@
+import { ScrollSeg } from '../controls/ScrollSeg';
 import { useEffect, useState } from 'react';
 import {
   X, Square, Circle, Hexagon, MoveVertical, Footprints, TrendingUp, Minus, Monitor, RectangleVertical, RectangleHorizontal, CircleDot, Tv, Columns2, Grid3x3,
@@ -177,13 +178,13 @@ export function LibraryPanel() {
           <X size={22} />
         </button>
       </div>
-      <div className="tabs">
+      <ScrollSeg className="tabs">
         {TABS.map((t) => (
           <button key={t.id} className={`tab ${tab === t.id ? 'on' : ''}`} onClick={() => setTab(t.id)} data-tut={`lib-${t.id}`}>
             {t.label}
           </button>
         ))}
-      </div>
+      </ScrollSeg>
       <div className="panel-body">
         {beginner && tab !== 'templates' && <div className="hint" style={{ marginBottom: 12 }}>Tap an item — it appears where the camera is looking. Then drag it into place.</div>}
         {tab === 'stage' && (
