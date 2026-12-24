@@ -272,8 +272,11 @@ export function PerformerRig({ arena }: { arena: ArenaDef }) {
       look.set(camPos.x + Math.sin(p.camYaw) * Math.cos(p.camPitch), camPos.y - Math.sin(p.camPitch) + 0.15, camPos.z + Math.cos(p.camYaw) * Math.cos(p.camPitch));
       instant = true;
     } else if (mode === 'wardrobe') {
-      camPos.set(p.pos.x + Math.sin(p.yaw) * 2.8, p.pos.y + 1.25, p.pos.z + Math.cos(p.yaw) * 2.8);
-      look.set(p.pos.x, p.pos.y + 1.05, p.pos.z);
+      // upright, the panel fills the lower half: aim lower so the artist stands above it
+      const tall = window.innerHeight > window.innerWidth;
+      const d = tall ? 4.9 : 2.8;
+      camPos.set(p.pos.x + Math.sin(p.yaw) * d, p.pos.y + (tall ? 0.95 : 1.25), p.pos.z + Math.cos(p.yaw) * d);
+      look.set(p.pos.x, p.pos.y + (tall ? 0.1 : 1.05), p.pos.z);
     } else if (mode === 'follow') {
       // steadicam: lags behind and to the side
       const bx = p.pos.x - Math.sin(p.yaw) * 3.6 + Math.cos(p.yaw) * 1.2, bz = p.pos.z - Math.cos(p.yaw) * 3.6 - Math.sin(p.yaw) * 1.2;

@@ -357,7 +357,7 @@ export function PerformerMode() {
   );
 
   return (
-    <div className={`fill ${hud ? '' : 'hud-off'}`}>
+    <div className={`fill ${hud ? '' : 'hud-off'} ${pu.wardrobe ? 'dressing' : ''}`}>
       <ErrorBoundary label="Performer view">
         <Viewport mode="performer" arenaId={project.arenaId} />
       </ErrorBoundary>
@@ -384,8 +384,8 @@ export function PerformerMode() {
         <button className="icon-btn boxed" onClick={() => setHud(false)} aria-label="Hide controls"><EyeOff size={20} /></button>
       </div>
 
-      <MoveZone />
-      <RotateHint />
+      {!pu.wardrobe && <MoveZone />}
+      {!pu.wardrobe && <RotateHint />}
       {confirmExit && (
         <Modal
           title="End the show?"
