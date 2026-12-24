@@ -41,6 +41,7 @@ export function Tutorial() {
   const hasProject = useProject((s) => !!s.project);
   const [base, setBase] = useState(stats);
   const [rect, setRect] = useState<DOMRect | null>(null);
+  const [panel, setPanel] = useState<DOMRect | null>(null);
 
   // reset the baseline whenever the step changes
   useEffect(() => {
@@ -51,8 +52,17 @@ export function Tutorial() {
 
   useEffect(() => {
     if (!cur) return;
+    let shown = false;
     const find = () => {
       const el = cur.target ? (document.querySelector(cur.target) as HTMLElement | null) : null;
+      const bar = el?.closest('.tabs');
+      if (el && bar && !shown) {
+        // the tab may be swiped out of sight: bring it into view once, then leave the bar to the player
+        shown = true;
+        const b = bar.getBoundingClientRect(), t = el.getBoundingClientRect();
+        bar.scrollLeft += t.left + t.width / 2 - (b.left + b.width / 2);
+      }
+      setPanel(el?.closest('.left-panel')?.getBoundingClientRect() ?? null);
       setRect(el && el.offsetParent !== null ? el.getBoundingClientRect() : null);
     };
     find();
@@ -86,7 +96,13 @@ export function Tutorial() {
   const pad = 6;
   const cardW = Math.min(380, window.innerWidth - 24);
   let cardStyle: React.CSSProperties = { left: 12, bottom: 100 };
-  if (rect) {
+  if (rect && panel) {
+    // keep clear of the panel, so the items to tap stay reachable
+    cardStyle =
+      panel.right + cardW + 26 <= window.innerWidth
+        ? { left: panel.right + 14, top: rect.top }
+        : { left: (window.innerWidth - cardW) / 2, bottom: window.innerHeight - panel.top + 14 };
+  } else if (rect) {
     const below = rect.bottom + 200 < window.innerHeight;
     const left = Math.min(Math.max(12, rect.left + rect.width / 2 - cardW / 2), window.innerWidth - cardW - 12);
     cardStyle = below ? { left, top: rect.bottom + 14 } : { left, bottom: window.innerHeight - rect.top + 14 };
