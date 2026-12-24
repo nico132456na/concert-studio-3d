@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { X, ArrowLeft, Pencil, Search, GitCompare, ExternalLink, Mic2, Check } from 'lucide-react';
+import { ChevronDown, ChevronUp, X, ArrowLeft, Pencil, Search, GitCompare, ExternalLink, Mic2, Check } from 'lucide-react';
 import { ARCHIVE_ARTISTS, ALL_TOURS, ARTIST_BY_ID, TOUR_BY_ID, ERA_LABEL, ACCURACY_LABEL, ACCURACY_HINT, toursFor, type Accuracy, type Era, type Tour } from '../../data/archive';
 import { getArena } from '../../data/arenas';
 import { Viewport } from '../../three/Viewport';
@@ -161,6 +161,7 @@ export function Archive() {
   const set = useUI((s) => s.set);
   const requestCamera = useUI((s) => s.requestCamera);
   const [infoOpen, setInfoOpen] = useState(window.innerWidth > 700);
+  const [more, setMore] = useState(false);
   const [artistId, setArtistId] = useState('beyonce');
   const [tourId, setTourId] = useState(() => toursFor('beyonce').slice(-2)[0]?.id ?? ALL_TOURS[0].id);
   const [q, setQ] = useState('');
@@ -330,31 +331,40 @@ export function Archive() {
                 <div style={{ fontSize: 20, fontWeight: 800, marginTop: 8 }}>{tour.title}</div>
                 {tour.designers && <div className="hint" style={{ marginTop: 2 }}>Design: {tour.designers}</div>}
                 <div style={{ marginTop: 8, fontSize: 14, lineHeight: 1.45 }}>{tour.description}</div>
-                <ul className="feat-list">
-                  {tour.features.map((f) => <li key={f}>{f}</li>)}
-                </ul>
-                <div className="hint" style={{ fontSize: 12 }}>{ACCURACY_HINT[tour.accuracy]}</div>
-                {tour.sources.length > 0 && (
-                  <div className="src-list">
-                    <div className="stat-k">Sources</div>
-                    {tour.sources.map((s) => (
-                      <a key={s.url} href={s.url} target="_blank" rel="noopener noreferrer">
-                        <ExternalLink size={13} /> {s.label}
-                      </a>
-                    ))}
-                  </div>
-                )}
                 <div className="stats">
                   <div><div className="stat-k">Venue</div><div className="stat-v">{getArena(tour.arenaId).name}</div></div>
                   <div><div className="stat-k">Elements</div><div className="stat-v">{project?.objects.length ?? 0}</div></div>
                   <div><div className="stat-k">Lights</div><div className="stat-v">{project?.fixtures.length ?? 0}</div></div>
                 </div>
-                <button className={`btn small ${cmp.includes(tour.id) ? 'active' : ''}`} style={{ marginTop: 10 }} onClick={() => toggleCmp(tour.id)}>
-                  {cmp.includes(tour.id) ? <Check size={16} /> : <GitCompare size={16} />} {cmp.includes(tour.id) ? 'In comparison' : 'Compare'}
-                </button>
+                <div className="row wrap" style={{ gap: 8, marginTop: 10 }}>
+                  <button className={`btn small ${cmp.includes(tour.id) ? 'active' : ''}`} onClick={() => toggleCmp(tour.id)}>
+                    {cmp.includes(tour.id) ? <Check size={16} /> : <GitCompare size={16} />} {cmp.includes(tour.id) ? 'In comparison' : 'Compare'}
+                  </button>
+                  <button className="btn small" onClick={() => setMore(!more)} aria-expanded={more}>
+                    {more ? <ChevronUp size={16} /> : <ChevronDown size={16} />} {more ? 'Less' : 'More details'}
+                  </button>
+                </div>
+                {more && (
+                  <>
+                    <ul className="feat-list">
+                      {tour.features.map((f) => <li key={f}>{f}</li>)}
+                    </ul>
+                    <div className="hint" style={{ fontSize: 12 }}>{ACCURACY_HINT[tour.accuracy]}</div>
+                    {tour.sources.length > 0 && (
+                      <div className="src-list">
+                        <div className="stat-k">Sources</div>
+                        {tour.sources.map((s) => (
+                          <a key={s.url} href={s.url} target="_blank" rel="noopener noreferrer">
+                            <ExternalLink size={13} /> {s.label}
+                          </a>
+                        ))}
+                      </div>
+                    )}
+                  </>
+                )}
               </div>
             )}
-            <div className="info-card" style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+            <div className="info-card" style={{ display: infoOpen && more ? 'none' : 'flex', flexDirection: 'column', gap: 10 }}>
               <div className="cam-chips">
                 {(
                   [
