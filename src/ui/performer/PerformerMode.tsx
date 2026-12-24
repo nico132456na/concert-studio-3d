@@ -7,7 +7,7 @@ import { useShow } from '../../state/showStore';
 import { useUI, toast } from '../../state/uiStore';
 import { player, input, usePerformer, doAction, defaultPerformer, preferredCam, rememberCam, type CamMode, type Action } from '../../performer/state';
 import { exitPerformer, goOnStage, goBackstage, toArenaFloor, teleportRoom, teleportStage } from '../../performer/flow';
-import { ROOMS, type RoomId } from '../../data/backstage';
+import { inRect, ROOMS, type RoomId } from '../../data/backstage';
 import { show } from '../showControl';
 import { VISUAL_PRESETS } from '../../data/visuals';
 import { startRecording, stopRecording, screenshot, canRecord } from '../../performer/recorder';
@@ -115,8 +115,19 @@ function Wardrobe() {
   );
 }
 
+/** The map is drawn wider than the real building so room names fit at a readable size. */
+const MAP_SX = 1.7;
+/** Short room name, split over at most two lines. */
+function mapLabel(name: string) {
+  const n = name.replace('Artist ', '').replace(' & Storage', '');
+  if (n.length <= 12) return [n];
+  const cut = n.lastIndexOf(' ');
+  return cut < 0 ? [n] : [n.slice(0, cut), n.slice(cut + 1)];
+}
+
 function MapModal() {
   const set = usePerformer((s) => s.set);
+  const onStage = usePerformer((s) => s.onStage);
   const xs = ROOMS.flatMap((r) => [r.rect.x0, r.rect.x1]);
   const zs = ROOMS.flatMap((r) => [r.rect.z0, r.rect.z1]);
   const x0 = Math.min(...xs), x1 = Math.max(...xs), z0 = Math.min(...zs), z1 = Math.max(...zs) + 6;
@@ -130,16 +141,25 @@ function MapModal() {
   return (
     <Modal title="Venue map" wide onClose={() => set({ map: false })}>
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: 18 }}>
-        <svg viewBox={`${x0 - 1} ${z0 - 1} ${W + 2} ${H + 2}`} style={{ width: '100%', background: '#0d0e11', borderRadius: 12, maxHeight: '60vh' }}>
-          {ROOMS.map((r) => (
-            <g key={r.id} onClick={() => r.id !== 'corridor' && r.id !== 'tunnel' && teleportRoom(r.id as RoomId)} style={{ cursor: 'pointer' }}>
-              <rect x={r.rect.x0} y={r.rect.z0} width={r.rect.x1 - r.rect.x0} height={r.rect.z1 - r.rect.z0} fill={r.id === 'corridor' || r.id === 'tunnel' ? '#22252b' : '#2c3340'} stroke="#4a5262" strokeWidth={0.2} />
-              {r.id !== 'corridor' && <text x={(r.rect.x0 + r.rect.x1) / 2} y={(r.rect.z0 + r.rect.z1) / 2} fontSize={r.id === 'tunnel' ? 0.9 : 1.1} fill="#cfd6e2" textAnchor="middle">{r.name.replace('Artist ', '').replace(' & Storage', '')}</text>}
-            </g>
-          ))}
-          <rect x={-12} y={-1} width={24} height={6} fill="#1d2a40" stroke="#4da3ff" strokeWidth={0.2} />
-          <text x={0} y={2.6} fontSize={1.3} fill="#4da3ff" textAnchor="middle">STAGE (above)</text>
-          {back && <circle cx={player.pos.x} cy={player.pos.z} r={0.8} fill="#ff3b4e" />}
+        <svg viewBox={`${(x0 - 1) * MAP_SX} ${z0 - 1} ${(W + 2) * MAP_SX} ${H + 2}`} style={{ width: '100%', background: '#0d0e11', borderRadius: 12, maxHeight: '64vh' }}>
+          {ROOMS.map((r) => {
+            const hall = r.id === 'corridor' || r.id === 'tunnel';
+            const here = back && !hall && inRect(r.rect, player.pos.x, player.pos.z);
+            return (
+              <rect key={r.id} x={r.rect.x0 * MAP_SX} y={r.rect.z0} width={(r.rect.x1 - r.rect.x0) * MAP_SX} height={r.rect.z1 - r.rect.z0} fill={here ? '#2f5f94' : hall ? '#22252b' : '#2c3340'} stroke={here ? '#8cc4ff' : '#4a5262'} strokeWidth={here ? 0.35 : 0.2} style={{ cursor: hall ? undefined : 'pointer' }} onClick={() => !hall && teleportRoom(r.id as RoomId)} />
+            );
+          })}
+          <rect x={-12 * MAP_SX} y={-1} width={24 * MAP_SX} height={6} fill={onStage ? '#2f5f94' : '#1d2a40'} stroke="#4da3ff" strokeWidth={0.2} style={{ cursor: 'pointer' }} onClick={() => teleportStage('stage')} />
+          {/* a named room lights up instead; the dot is for the hallways, where it can't cover a name */}
+          {back && !ROOMS.some((r) => r.id !== 'corridor' && r.id !== 'tunnel' && inRect(r.rect, player.pos.x, player.pos.z)) && <circle cx={player.pos.x * MAP_SX} cy={player.pos.z} r={1.1} fill="#ff3b4e" stroke="#fff" strokeWidth={0.3} />}
+          <g fontSize={2} fontWeight={600} fill="#eef2f8" stroke="#14171d" strokeWidth={0.5} textAnchor="middle" style={{ paintOrder: 'stroke', pointerEvents: 'none' }}>
+            {ROOMS.filter((r) => r.id !== 'corridor' && r.id !== 'tunnel').map((r) => {
+              const lines = mapLabel(r.name);
+              const x = ((r.rect.x0 + r.rect.x1) / 2) * MAP_SX, y = (r.rect.z0 + r.rect.z1) / 2 + 0.7 - (lines.length - 1) * 1.15;
+              return <text key={r.id}>{lines.map((l, i) => <tspan key={l} x={x} y={y + i * 2.3}>{l}</tspan>)}</text>;
+            })}
+            <text x={0} y={2.7} fill="#9fd0ff">STAGE (above)</text>
+          </g>
         </svg>
         <div>
           <div className="section-title">Backstage</div>
