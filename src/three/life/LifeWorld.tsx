@@ -22,6 +22,7 @@ function LifeRig() {
   const { camera, gl, scene } = useThree();
   const look = useRef(new THREE.Vector3());
   const first = useRef(true);
+  const mirror = useRef<{ yaw: number; facing: number; dist: number } | null>(null);
   const cine = useRef(0);
   const hVel = useRef(new THREE.Vector2());
 
@@ -47,6 +48,26 @@ function LifeRig() {
     const locked = !!ui.dialog || ui.closet || ui.showPicker || ui.recording >= 0 || ui.fade > 0.3;
 
     if (onFoot) {
+      // closet open: face the artist from the most open side, and let a drag turn them round
+      if (ui.closet) {
+        if (!mirror.current) {
+          const need = window.innerHeight > window.innerWidth ? 4.9 : 2.8;
+          let best = { a: p.yaw, d: 0 };
+          for (const off of [0, 0.5, -0.5, 1, -1, 1.6, -1.6, 2.3, -2.3, Math.PI]) {
+            const a = p.yaw + off;
+            let d = 0.6;
+            while (d < need && walkArea.test(p.pos.x + Math.sin(a) * (d + 0.2), p.pos.z + Math.cos(a) * (d + 0.2))) d += 0.2;
+            if (d > best.d + 0.15) best = { a, d };
+          }
+          mirror.current = { yaw: p.yaw, facing: best.a, dist: Math.min(need, best.d) };
+          p.yaw = best.a;
+        }
+        p.yaw += input.lookDX * 0.01;
+        input.lookDX = input.lookDY = 0;
+      } else if (mirror.current) {
+        p.yaw = mirror.current.yaw;
+        mirror.current = null;
+      }
       p.camYaw -= input.lookDX * 0.0055;
       p.camPitch = THREE.MathUtils.clamp(p.camPitch + input.lookDY * 0.004, -0.5, 0.9);
       const cfg = useSettings.getState();
@@ -114,7 +135,14 @@ function LifeRig() {
     cine.current += dt;
     if (onFoot) {
       const eye = 1.55;
-      if (ui.cam === 'first') {
+      if (ui.closet && mirror.current) {
+        const { facing, dist } = mirror.current;
+        const tall = window.innerHeight > window.innerWidth;
+        tmp.set(p.pos.x + Math.sin(facing) * dist, p.pos.y + (tall ? 0.95 : 1.25), p.pos.z + Math.cos(facing) * dist);
+        cam.position.lerp(tmp, k);
+        look.current.lerp(tmp2.set(p.pos.x, p.pos.y + (tall ? 0.1 : 1.05), p.pos.z), k);
+        cam.lookAt(look.current);
+      } else if (ui.cam === 'first') {
         tmp.set(p.pos.x + Math.sin(p.camYaw) * 0.15, p.pos.y + eye + 0.1, p.pos.z + Math.cos(p.camYaw) * 0.15);
         cam.position.copy(tmp);
         tmp2.set(tmp.x + Math.sin(p.camYaw) * Math.cos(p.camPitch), tmp.y - Math.sin(p.camPitch) * 0.8, tmp.z + Math.cos(p.camYaw) * Math.cos(p.camPitch));

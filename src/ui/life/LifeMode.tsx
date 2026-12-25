@@ -36,7 +36,7 @@ function Closet() {
         </button>
       </div>
       <div className="panel-body">
-        <div className="hint" style={{ marginBottom: 10 }}>This look follows you everywhere — home, the red carpet and on stage.</div>
+        <div className="hint" style={{ marginBottom: 10 }}>Drag your artist to turn them around. This look follows you everywhere — home, the red carpet and on stage.</div>
         <div className="section-title">Stage looks</div>
         <div className="row wrap">
           {STAGE_LOOKS.map((l) => <button key={l.id} className="btn small" onClick={() => upd(l.look)}>{l.name}</button>)}
@@ -157,12 +157,12 @@ export function LifeMode() {
   const blocked = !!ui.dialog || ui.closet || ui.showPicker || ui.recording >= 0;
 
   return (
-    <div className="fill">
+    <div className={`fill ${ui.closet ? 'dressing' : ''}`}>
       <ErrorBoundary label="Artist life">
         <LifeWorld />
       </ErrorBoundary>
       <LookZone />
-      <RotateHint />
+      {!ui.closet && <RotateHint />}
       <div className="perf-top" ref={topRef}>
         <button className="btn" onClick={lifeActions.exit} aria-label="Exit artist life"><X size={18} /> Exit</button>
         <div className="badge" style={{ fontSize: 13, padding: '8px 12px' }}>📍 {where}</div>
