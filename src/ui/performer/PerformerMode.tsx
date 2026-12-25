@@ -57,7 +57,7 @@ function Wardrobe() {
         </button>
       </div>
       <div className="panel-body">
-        <div className="hint" style={{ marginBottom: 10 }}>Your performer is an original avatar. Changes save with the project.</div>
+        <div className="hint" style={{ marginBottom: 10 }}>Drag your artist to turn them around. Changes save with the project.</div>
         <div className="section-title">Outfits</div>
         <div className="row wrap">
           {perf.outfits.map((o) => (

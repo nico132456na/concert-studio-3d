@@ -68,6 +68,7 @@ export function PerformerRig({ arena }: { arena: ArenaDef }) {
   const camSmooth = useRef(new THREE.Vector3());
   const hVel = useRef(new THREE.Vector2());
   const audioT = useRef(0);
+  const mirrorYaw = useRef<number | null>(null);
   const lastStride = useRef(0);
   const first = useRef(true);
 
@@ -100,6 +101,14 @@ export function PerformerRig({ arena }: { arena: ArenaDef }) {
 
     /* ----------------------------- movement ----------------------------- */
     const locked = ui.entrance !== 'none' || ui.wardrobe;
+    // in the wardrobe a drag turns the artist round instead of moving the camera; closing it turns them back
+    if (ui.wardrobe) {
+      if (mirrorYaw.current === null) mirrorYaw.current = p.yaw;
+      p.yaw += input.lookDX * 0.01;
+    } else if (mirrorYaw.current !== null) {
+      p.yaw = mirrorYaw.current;
+      mirrorYaw.current = null;
+    }
     if (!locked) {
       p.camYaw -= input.lookDX * 0.0055;
       p.camPitch = THREE.MathUtils.clamp(p.camPitch + input.lookDY * 0.004, -0.6, 0.9);
@@ -275,7 +284,8 @@ export function PerformerRig({ arena }: { arena: ArenaDef }) {
       // upright, the panel fills the lower half: aim lower so the artist stands above it
       const tall = window.innerHeight > window.innerWidth;
       const d = tall ? 4.9 : 2.8;
-      camPos.set(p.pos.x + Math.sin(p.yaw) * d, p.pos.y + (tall ? 0.95 : 1.25), p.pos.z + Math.cos(p.yaw) * d);
+      const facing = mirrorYaw.current ?? p.yaw;
+      camPos.set(p.pos.x + Math.sin(facing) * d, p.pos.y + (tall ? 0.95 : 1.25), p.pos.z + Math.cos(facing) * d);
       look.set(p.pos.x, p.pos.y + (tall ? 0.1 : 1.05), p.pos.z);
     } else if (mode === 'follow') {
       // steadicam: lags behind and to the side
