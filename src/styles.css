@@ -477,3 +477,18 @@ button { font-family: inherit; color: inherit; }
   .perf-top-row > .view-seg { flex: 0 1 auto; min-width: 160px; max-width: 700px; }
   .perf-top-row > .badge { max-width: 200px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-transform: none; letter-spacing: 0; }
 }
+
+/* performer controls, iPad upright: show controls go under the top bar, crowd buttons above the joystick and move buttons */
+@media (orientation: portrait) and (min-width: 641px) {
+  .perf-show { top: calc(var(--safe-t) + var(--perf-top-h, 60px) + 18px); bottom: auto; }
+  .fill:has(> .perf-show) > .challenges { top: calc(var(--safe-t) + var(--perf-top-h, 60px) + 92px); }
+  .crowd-strip { bottom: calc(var(--safe-b) + 312px); }
+  .interact-strip { bottom: calc(var(--safe-b) + 400px); }
+  .perf-cta { bottom: calc(var(--safe-b) + 312px); }
+  .perf-top ~ .rotate-hint { top: auto; bottom: calc(var(--safe-b) + 470px); }
+}
+/* smaller iPads sideways: keep the challenge list and the hint clear of their neighbours */
+@media (orientation: landscape) and (min-width: 901px) and (max-width: 1100px) {
+  .challenges { max-width: 236px; }
+  .perf-cta .float-hint { max-width: 400px; white-space: normal; text-align: center; }
+}
