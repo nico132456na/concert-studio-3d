@@ -22,6 +22,7 @@ import { useMoveKeys } from '../controls/useMoveKeys';
 import { useGamepad, usePadConnected, PadKey, cycle, toggleSettings } from '../controls/Gamepad';
 import { RotateHint } from '../controls/RotateHint';
 import { STAGE_LOOKS, matchStage } from '../../data/stageLooks';
+import { useTopBarHeight } from '../controls/useTopBarHeight';
 import { ScrollSeg } from '../controls/ScrollSeg';
 
 export const SKINS = ['#f2d0b5', '#e0b08a', '#c68a5e', '#9a6340', '#6b4128', '#3f2617'];
@@ -287,15 +288,7 @@ export function PerformerMode() {
       stopRecording(); // left some other way: never leave a recorder running
     };
   }, []);
-  // the top bar wraps to two rows on narrower iPads: keep the challenge list below whatever height it ends up
-  const topRef = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    const el = topRef.current;
-    if (!el || typeof ResizeObserver === 'undefined') return;
-    const ro = new ResizeObserver(() => el.parentElement?.style.setProperty('--perf-top-h', `${Math.ceil(el.getBoundingClientRect().height)}px`));
-    ro.observe(el);
-    return () => ro.disconnect();
-  }, []);
+  const topRef = useTopBarHeight();
   useGamepad((btn) => {
     const ui = usePerformer.getState();
     if (btn === 'a') {

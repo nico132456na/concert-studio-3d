@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { useTopBarHeight } from '../controls/useTopBarHeight';
 import { X, Camera, Car, SkipForward, Mic, Mic2, Shirt, CalendarDays } from 'lucide-react';
 import { ErrorBoundary, Seg, Toggle } from '../components';
 import { LifeWorld } from '../../three/life/LifeWorld';
@@ -100,6 +101,7 @@ function Recording() {
 }
 
 export function LifeMode() {
+  const topRef = useTopBarHeight();
   const ui = useLife();
   const career = useCareer((s) => s.career);
   const tier = currentTier();
@@ -161,7 +163,7 @@ export function LifeMode() {
       </ErrorBoundary>
       <LookZone />
       <RotateHint />
-      <div className="perf-top">
+      <div className="perf-top" ref={topRef}>
         <button className="btn" onClick={lifeActions.exit} aria-label="Exit artist life"><X size={18} /> Exit</button>
         <div className="badge" style={{ fontSize: 13, padding: '8px 12px' }}>📍 {where}</div>
         <div className="badge" style={{ fontSize: 13, padding: '8px 12px' }}>{career.name} · {tier.label}</div>
