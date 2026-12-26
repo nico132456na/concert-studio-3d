@@ -497,3 +497,8 @@ button { font-family: inherit; color: inherit; }
 .drive-hud .info-card { width: max-content; }
 .drive-hud .stat-k, .drive-hud .stat-v, .drive-hud .btn { white-space: nowrap; }
 @media (orientation: portrait) { .drive-hud { bottom: calc(var(--safe-b) + 210px); width: max-content; max-width: 94vw; } }
+
+/* performer drawers: a grid under the show buttons, so the bar stays put and no pad is cut off */
+.perf-show .pad-row { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; width: 0; min-width: 100%; max-height: min(34vh, 240px); overflow: hidden auto; }
+.perf-show .pad { min-width: 0 !important; display: flex; align-items: center; justify-content: center; text-align: center; font-size: 13px; padding: 6px; overflow-wrap: anywhere; }
+@media (orientation: portrait) { .fill:has(> .perf-show .pad-row) > .challenges { display: none; } }
