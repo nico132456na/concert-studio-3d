@@ -168,7 +168,7 @@ export function LiveMode() {
             </div>
           )}
           {tray === 'lights' && (
-            <div style={{ padding: 12, display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: 16 }}>
+            <div className="live-lights">
               <div>
                 <div className="section-title">Color override</div>
                 <div className="row wrap">
@@ -177,6 +177,8 @@ export function LiveMode() {
                     <button key={c} className={`swatch ${s.liveColor === c ? 'on' : ''}`} style={{ background: c, width: 46, height: 46 }} onClick={() => s.set({ liveColor: c })} aria-label={c} />
                   ))}
                 </div>
+              </div>
+              <div>
                 <div className="section-title">Effect</div>
                 <div className="row wrap">
                   {(['none', 'pulse', 'strobe', 'rainbow'] as const).map((e) => (

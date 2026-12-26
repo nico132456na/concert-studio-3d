@@ -506,3 +506,9 @@ button { font-family: inherit; color: inherit; }
 /* camera menu: scroll inside instead of growing up behind the top bar and view buttons */
 .cam-pop { max-height: calc(100vh - var(--safe-t) - var(--safe-b) - 92px - 82px); }
 @media (max-width: 1439px) { .cam-pop { max-height: calc(100vh - var(--safe-t) - var(--safe-b) - 92px - 146px); } }
+
+/* Live lighting controls: one column per group, and never tall enough to push the play buttons over the MASTER slider */
+.live-lights { padding: 4px 12px 12px; display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 4px 18px; align-items: start; overflow-y: auto; -webkit-overflow-scrolling: touch; max-height: max(170px, calc(100vh - var(--safe-t) - var(--safe-b) - 520px)); }
+.live-lights > div > .row.wrap { margin-bottom: 8px; }
+/* upright, the cue bar takes a row of its own */
+@media (orientation: portrait) { .live-lights { max-height: max(170px, calc(100vh - var(--safe-t) - var(--safe-b) - 610px)); } }
