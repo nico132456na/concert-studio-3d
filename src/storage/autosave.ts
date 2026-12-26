@@ -1,4 +1,5 @@
 import { create } from 'zustand';
+import { useUI } from '../state/uiStore';
 import { useProject } from '../state/projectStore';
 import { saveProject, StorageError } from './db';
 import type { Project } from '../types';
@@ -70,6 +71,23 @@ export function clearRecovery() {
   }
 }
 
+/** The last picture taken: it is refreshed when things are added or removed, and now and then otherwise. */
+let lastThumb = { id: '', at: 0, items: 0 };
+const itemCount = (p: Project) => p.objects.length + p.fixtures.length;
+const THUMB_EVERY = 180_000;
+function thumbDue() {
+  const p = useProject.getState().project;
+  return !!p && useUI.getState().screen === 'editor' && (lastThumb.id !== p.id || lastThumb.items !== itemCount(p) || Date.now() - lastThumb.at > THUMB_EVERY);
+}
+
+/** Take the project's picture soon after the editor opens, so its card is never blank. Returns a cancel function. */
+export function captureSoon(delay = 4000) {
+  const t = window.setTimeout(() => {
+    if (thumbDue()) saveNow(true);
+  }, delay);
+  return () => window.clearTimeout(t);
+}
+
 export async function saveNow(withThumb = true): Promise<boolean> {
   const p = useProject.getState().project;
   if (!p || isPreview(p)) return false;
@@ -84,6 +102,7 @@ export async function saveNow(withThumb = true): Promise<boolean> {
     if (withThumb) {
       try {
         thumb = thumbnailSource.capture?.() ?? undefined;
+        if (thumb) lastThumb = { id: p.id, at: Date.now(), items: itemCount(p) };
       } catch {
         thumb = undefined;
       }
@@ -114,7 +133,7 @@ export async function saveNow(withThumb = true): Promise<boolean> {
 
 export function scheduleSave(delay = 1500) {
   window.clearTimeout(timer);
-  timer = window.setTimeout(() => saveNow(false), delay);
+  timer = window.setTimeout(() => saveNow(thumbDue()), delay);
 }
 
 let started = false;

@@ -4,7 +4,7 @@ import { Viewport } from '../../three/Viewport';
 import { ErrorBoundary } from '../components';
 import { useUI } from '../../state/uiStore';
 import { useProject, edit } from '../../state/projectStore';
-import { useSave } from '../../storage/autosave';
+import { captureSoon, useSave } from '../../storage/autosave';
 import { TopBar, Toolbar, CameraMenu, manualSave } from './Chrome';
 import { LibraryPanel, LayersPanel } from './LeftPanel';
 import { RightPanel } from './RightPanel';
@@ -25,6 +25,8 @@ export function Editor() {
   const saveStatus = useSave((s) => s.status);
   useTapUndo();
 
+  const projectId = useProject((s) => s.project?.id);
+  useEffect(() => captureSoon(), [projectId]);
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       const tag = (e.target as HTMLElement)?.tagName;
