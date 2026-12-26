@@ -502,3 +502,7 @@ button { font-family: inherit; color: inherit; }
 .perf-show .pad-row { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; width: 0; min-width: 100%; max-height: min(34vh, 240px); overflow: hidden auto; }
 .perf-show .pad { min-width: 0 !important; display: flex; align-items: center; justify-content: center; text-align: center; font-size: 13px; padding: 6px; overflow-wrap: anywhere; }
 @media (orientation: portrait) { .fill:has(> .perf-show .pad-row) > .challenges { display: none; } }
+
+/* camera menu: scroll inside instead of growing up behind the top bar and view buttons */
+.cam-pop { max-height: calc(100vh - var(--safe-t) - var(--safe-b) - 92px - 82px); }
+@media (max-width: 1439px) { .cam-pop { max-height: calc(100vh - var(--safe-t) - var(--safe-b) - 92px - 146px); } }

@@ -1,4 +1,5 @@
 import { Component, useEffect, useRef, useState, type ReactNode } from 'react';
+import { createPortal } from 'react-dom';
 import { X } from 'lucide-react';
 import { useUI } from '../state/uiStore';
 import { clamp, hexToHsv, hexToRgb, hsvToHex, isHex, normHex, rgbToHex } from '../util/misc';
@@ -81,7 +82,8 @@ export function NumberField({ label, value, onChange, step = 0.1 }: { label: str
 }
 
 export function Modal({ title, onClose, children, footer, wide }: { title: ReactNode; onClose: () => void; children: ReactNode; footer?: ReactNode; wide?: boolean }) {
-  return (
+  // rendered at the top of the page: inside a blurred panel, "full screen" would mean that panel only
+  return createPortal(
     <div className="modal-back" onPointerDown={(e) => e.target === e.currentTarget && onClose()}>
       <div className={`modal ${wide ? 'wide' : ''}`} role="dialog" aria-modal="true">
         <div className="panel-head">
@@ -93,7 +95,8 @@ export function Modal({ title, onClose, children, footer, wide }: { title: React
         <div className="panel-body">{children}</div>
         {footer && <div className="modal-foot">{footer}</div>}
       </div>
-    </div>
+    </div>,
+    document.body,
   );
 }
 
