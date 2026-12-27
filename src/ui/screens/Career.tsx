@@ -72,7 +72,7 @@ function CreateArtist() {
       </div>
       <div className="card">
         <div className="card-title">Look</div>
-        <AvatarPreview look={look} />
+        <div className="look-stick"><AvatarPreview look={look} /></div>
         <div className="section-title">Stage look</div>
         <div className="row wrap">{STAGE_LOOKS.map((l) => <button key={l.id} className="btn small" onClick={() => upd(l.look)}>{l.name}</button>)}</div>
         <div className="section-title">Body</div>
@@ -80,9 +80,9 @@ function CreateArtist() {
         <div className="section-title">Skin</div>
         <Swatches value={look.skin} list={SKINS} onChange={(c) => upd({ skin: c })} />
         <div className="section-title">Hair</div>
-        <div className="row wrap">{HAIRS.map((h) => <button key={h} className={`btn small ${look.hair === h ? 'active' : ''}`} onClick={() => upd({ hair: h })}>{h}</button>)}</div>
+        <div className="row wrap look-names">{HAIRS.map((h) => <button key={h} className={`btn small ${look.hair === h ? 'active' : ''}`} onClick={() => upd({ hair: h })}>{h}</button>)}</div>
         <div className="section-title">Top</div>
-        <div className="row wrap" style={{ marginBottom: 8 }}>{TOPS.map((h) => <button key={h} className={`btn small ${look.top === h ? 'active' : ''}`} onClick={() => upd({ top: h })}>{h}</button>)}</div>
+        <div className="row wrap look-names" style={{ marginBottom: 8 }}>{TOPS.map((h) => <button key={h} className={`btn small ${look.top === h ? 'active' : ''}`} onClick={() => upd({ top: h })}>{h}</button>)}</div>
         <Swatches value={look.topColor} list={COLORS} onChange={(c) => upd({ topColor: c })} />
         <div className="hint" style={{ marginTop: 10 }}>More outfit options are in your closet at home.</div>
       </div>

@@ -512,3 +512,8 @@ button { font-family: inherit; color: inherit; }
 .live-lights > div > .row.wrap { margin-bottom: 8px; }
 /* upright, the cue bar takes a row of its own */
 @media (orientation: portrait) { .live-lights { max-height: max(170px, calc(100vh - var(--safe-t) - var(--safe-b) - 610px)); } }
+
+/* creating an artist: the preview stays in view while you scroll through hair and outfits */
+.look-stick { position: sticky; top: 0; z-index: 2; margin: 0 -16px; padding: 8px 16px 10px; background: var(--panel-2); touch-action: pan-y; }
+.look-stick canvas { touch-action: pan-y !important; }
+.look-names .btn { text-transform: capitalize; }
