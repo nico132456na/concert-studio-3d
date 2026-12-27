@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import {
-  ArrowLeft, Undo2, Redo2, EyeOff, Radio, MousePointer2, Move, RotateCw, Scaling, Plus, Palette, Lightbulb, Video, Save, Layers, Shuffle, Settings, Sun, PersonStanding,
+  ArrowLeft, Undo2, Redo2, EyeOff, Radio, MousePointer2, Move, RotateCw, Scaling, Plus, Palette, Lightbulb, Video, Save, Layers, Shuffle, Settings, Sun, PersonStanding, X,
 } from 'lucide-react';
 import { useUI, type CameraPresetId, type ViewMode } from '../../state/uiStore';
 import { useProject, edit } from '../../state/projectStore';
@@ -159,7 +159,7 @@ export function Toolbar() {
         <Lightbulb size={22} />
         LIGHTING
       </button>
-      <button className={`tool ${cameraMenu ? 'on' : ''}`} data-tut="tool-camera" onClick={() => set({ cameraMenu: !cameraMenu, deskOpen: false })}>
+      <button className={`tool ${cameraMenu ? 'on' : ''}`} data-tut="tool-camera" onClick={() => set({ cameraMenu: !cameraMenu, deskOpen: false, ...(small() ? { left: null, rightOpen: false } : {}) })}>
         <Video size={22} />
         CAMERA
       </button>
@@ -199,7 +199,7 @@ function SavedCameras() {
       <div className="row wrap">
         {cams.map((c) => (
           <div key={c.id} className="row" style={{ gap: 2 }}>
-            <button className="btn small" onClick={() => requestCamera('custom', undefined, undefined, { pos: c.pos, target: c.target })}>{c.name}</button>
+            <button className="btn small" onClick={() => { requestCamera('custom', undefined, undefined, { pos: c.pos, target: c.target }); useUI.getState().set({ cameraMenu: false }); }}>{c.name}</button>
             <button className="icon-btn" aria-label="Delete view" onClick={() => useProject.getState().mutate((p) => ({ ...p, savedCameras: (p.savedCameras ?? []).filter((x) => x.id !== c.id) }))}>×</button>
           </div>
         ))}
@@ -239,18 +239,26 @@ export function CameraMenu() {
   const set = useUI((s) => s.set);
   const requestCamera = useUI((s) => s.requestCamera);
   const ui = useUI();
+  // picking a view closes the menu, which would otherwise cover it
+  const go = (id: Parameters<typeof requestCamera>[0]) => {
+    requestCamera(id);
+    set({ cameraMenu: false });
+  };
   return (
     <div className="panel cam-pop">
       <div className="panel-head">
         <div className="panel-title">Camera</div>
-        <button className="btn small primary" onClick={() => { set({ view: 'persp' }); requestCamera('reset'); }}>
+        <button className="btn small primary" onClick={() => { set({ view: 'persp' }); go('reset'); }}>
           Reset camera
+        </button>
+        <button className="icon-btn" onClick={() => set({ cameraMenu: false })} aria-label="Close">
+          <X size={22} />
         </button>
       </div>
       <div className="panel-body">
         <div className="grid-3" style={{ gridTemplateColumns: 'repeat(auto-fill, minmax(100px, 1fr))' }}>
           {PRESETS.map((p) => (
-            <button key={p.id} className="btn" onClick={() => requestCamera(p.id)}>
+            <button key={p.id} className="btn" onClick={() => go(p.id)}>
               {p.label}
             </button>
           ))}
