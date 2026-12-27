@@ -1,5 +1,5 @@
 import { ScrollSeg } from '../controls/ScrollSeg';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import {
   X, Square, Circle, Hexagon, MoveVertical, Footprints, TrendingUp, Minus, Monitor, RectangleVertical, RectangleHorizontal, CircleDot, Tv, Columns2, Grid3x3,
   GalleryHorizontal, Grip, BetweenHorizontalStart, TowerControl, Frame, Rainbow, Construction, Theater, Square as Glass, Sailboat, Box, Globe, Torus, Triangle, Cylinder,
@@ -260,8 +260,18 @@ export function LayersPanel() {
   const objects = useProject((s) => s.project?.objects ?? []);
   const fixtures = useProject((s) => s.project?.fixtures ?? []);
   const sel = new Set(selection);
+  // bring the newest selection into view, so tapping something in 3D finds it in this list
+  const bodyRef = useRef<HTMLDivElement>(null);
+  const latest = selection[selection.length - 1];
+  useEffect(() => {
+    const body = bodyRef.current;
+    const el = latest && body?.querySelector<HTMLElement>(`[data-layer="${CSS.escape(latest)}"]`);
+    if (!body || !el) return;
+    const b = body.getBoundingClientRect(), e = el.getBoundingClientRect();
+    if (e.top < b.top + 40 || e.bottom > b.bottom) body.scrollTop += e.top - b.top - (b.height - e.height) / 2;
+  }, [latest]);
   const row = (id: string, name: string, sub: string, hidden?: boolean, locked?: boolean, isFx?: boolean) => (
-    <div key={id} className={`list-row ${sel.has(id) ? 'on' : ''}`} onClick={() => { select([id], multi); set({ rightOpen: true, rightTab: isFx ? 'light' : 'object' }); }}>
+    <div key={id} data-layer={id} className={`list-row ${sel.has(id) ? 'on' : ''}`} onClick={() => { select([id], multi); set({ rightOpen: true, rightTab: isFx ? 'light' : 'object' }); }}>
       <div style={{ flex: 1, minWidth: 0 }}>
         <div className="name" style={{ opacity: hidden ? 0.45 : 1 }}>{name}</div>
         <div className="sub">{sub}</div>
@@ -283,11 +293,11 @@ export function LayersPanel() {
           <X size={22} />
         </button>
       </div>
-      <div className="panel-body">
-        <div className="section-title">Structures</div>
+      <div className="panel-body layers-body" ref={bodyRef}>
+        <div className="section-title">Structures ({objects.length})</div>
         {objects.length === 0 && <div className="hint">Nothing yet — tap ADD.</div>}
         {objects.map((o) => row(o.id, o.name, `${o.groupId ? 'Grouped · ' : ''}${o.size[0].toFixed(1)} × ${o.size[2].toFixed(1)} × ${o.size[1].toFixed(1)} m`, o.hidden, o.locked))}
-        <div className="section-title">Lights</div>
+        <div className="section-title">Lights ({fixtures.length})</div>
         {fixtures.length === 0 && <div className="hint">No lights yet.</div>}
         {fixtures.map((f) => row(f.id, f.name, f.type, f.hidden, f.locked, true))}
       </div>

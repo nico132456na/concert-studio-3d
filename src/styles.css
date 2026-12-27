@@ -517,3 +517,7 @@ button { font-family: inherit; color: inherit; }
 .look-stick { position: sticky; top: 0; z-index: 2; margin: 0 -16px; padding: 8px 16px 10px; background: var(--panel-2); touch-action: pan-y; }
 .look-stick canvas { touch-action: pan-y !important; }
 .look-names .btn { text-transform: capitalize; }
+
+/* Layers: the group heading stays at the top while its rows scroll */
+.layers-body { padding-top: 0; }
+.layers-body .section-title { position: sticky; top: 0; z-index: 1; margin: 0 -18px 4px; padding: 12px 18px 8px; background: #121317; }

@@ -82,7 +82,7 @@ export function TopBar() {
           Stage
         </button>
       </ScrollSeg>
-      <button className={`icon-btn hide-sm ${left === 'layers' ? 'active' : ''}`} onClick={() => set({ left: left === 'layers' ? null : 'layers' })} aria-label="Layers">
+      <button className={`icon-btn ${left === 'layers' ? 'active' : ''}`} onClick={() => set({ left: left === 'layers' ? null : 'layers' })} aria-label="Layers">
         <Layers size={21} />
       </button>
       <button className="icon-btn hide-md" onClick={randomize} aria-label="Randomize">
