@@ -527,3 +527,8 @@ button { font-family: inherit; color: inherit; }
 .unlock.locked > svg, .unlock.locked .grow > *:not(.goal) { opacity: 0.5; }
 .goal { font-size: 12px; font-weight: 600; color: #e0b95a; margin-top: 3px; }
 .unlock .btn.short { opacity: 0.5; }
+
+/* arena chooser: a short card and one row of views, so the preview stays visible */
+.arena-stats { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.cam-chips { flex-wrap: nowrap !important; overflow-x: auto; -webkit-overflow-scrolling: touch; scrollbar-width: none; }
+.cam-chips .btn { flex: 1 0 auto; justify-content: center; padding-left: 10px; padding-right: 10px; }

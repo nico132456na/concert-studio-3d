@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { X, ArrowLeft, Check } from 'lucide-react';
+import { ArrowLeft, Check } from 'lucide-react';
 import { ARENAS, getArena } from '../../data/arenas';
 import { Viewport } from '../../three/Viewport';
 import { ErrorBoundary, Modal } from '../components';
@@ -35,7 +35,7 @@ function shapeSeed(s: (typeof SHAPES)[number]): DesignSeed {
 
 export function ArenaSelect() {
   const set = useUI((s) => s.set);
-  const [infoOpen, setInfoOpen] = useState(window.innerWidth > 700);
+  const [infoOpen, setInfoOpen] = useState(false); // short card first, so the arena itself stays visible
   const [sel, setSel] = useState(ARENAS[0].id);
   const [start, setStart] = useState(false);
   const arena = getArena(sel);
@@ -81,20 +81,17 @@ export function ArenaSelect() {
         <div className="split-view">
           <ErrorBoundary label="Arena preview">{projectId && <Viewport mode="preview" arenaId={sel} key={sel} />}</ErrorBoundary>
           <div className="info-panel">
-            {!infoOpen && (
-              <button className="btn" onClick={() => setInfoOpen(true)}>
-                Show details
-              </button>
-            )}
-            {infoOpen && <div className="info-card" style={{ position: 'relative' }}>
-              <button className="icon-btn" style={{ position: 'absolute', top: 4, right: 4 }} onClick={() => setInfoOpen(false)} aria-label="Hide details">
-                <X size={20} />
-              </button>
-              <div style={{ fontSize: 20, fontWeight: 800 }}>{arena.name}</div>
-              <div className="hint" style={{ marginTop: 4 }}>
-                {arena.description}
+            <div className="info-card">
+              <div className="row" style={{ justifyContent: 'space-between' }}>
+                <div style={{ fontSize: 20, fontWeight: 800 }}>{arena.name}</div>
+                <button className="btn small" onClick={() => setInfoOpen(!infoOpen)} aria-expanded={infoOpen}>
+                  {infoOpen ? 'Less' : 'More details'}
+                </button>
               </div>
-              <div className="stats">
+              {infoOpen && <div className="hint" style={{ marginTop: 4 }}>
+                {arena.description}
+              </div>}
+              <div className="stats arena-stats">
                 <div>
                   <div className="stat-k">Floor</div>
                   <div className="stat-v">
@@ -109,6 +106,7 @@ export function ArenaSelect() {
                   <div className="stat-k">Capacity</div>
                   <div className="stat-v">{arena.capacity ? arena.capacity.toLocaleString() : 'Custom'}</div>
                 </div>
+                {infoOpen && <>
                 <div>
                   <div className="stat-k">Seating</div>
                   <div className="stat-v">{arena.seating}</div>
@@ -121,8 +119,9 @@ export function ArenaSelect() {
                   <div className="stat-k">Lighting</div>
                   <div className="stat-v">{arena.lighting}</div>
                 </div>
+                </>}
               </div>
-            </div>}
+            </div>
             <div className="info-card cam-chips">
               {(
                 [
