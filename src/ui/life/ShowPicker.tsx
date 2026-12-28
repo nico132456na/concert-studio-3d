@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { Lock } from 'lucide-react';
 import { Modal } from '../components';
 import { useCareer, currentTier } from '../../life/careerStore';
+import { TIERS, tierIndex } from '../../life/data';
 import { ARENAS, getArena } from '../../data/arenas';
 import { ALL_TOURS, ARTIST_BY_ID, ACCURACY_LABEL } from '../../data/archive';
 import { listProjects } from '../../storage/db';
@@ -18,10 +19,17 @@ export function ShowPicker({ onClose }: { onClose: () => void }) {
     listProjects().then(setMine).catch(() => setMine([]));
   }, []);
   const tours = useMemo(() => ALL_TOURS.filter((t) => t.arenaId === venue), [venue]);
-  const projects = mine.filter((p) => p.arenaId === venue);
+  // every stage you built, tonight's venue first; picking one also books the venue it was built in
+  const projects = [...mine.filter((p) => p.arenaId === venue), ...mine.filter((p) => p.arenaId !== venue)];
+  const ti = tierIndex(tier.id);
+  const lockNote = (arenaId: string) => {
+    if (tier.venues.includes(arenaId)) return '';
+    const next = TIERS.slice(ti + 1).find((t) => t.venues.includes(arenaId));
+    return next ? `Unlocks at ${next.label}` : 'Not a career venue';
+  };
   const venues = ARENAS.filter((a) => a.id !== 'empty');
-  const choose = (p: { stageProjectId?: string; stageArchiveId?: string }) => {
-    update({ venue, stageProjectId: p.stageProjectId, stageArchiveId: p.stageArchiveId });
+  const choose = (p: { stageProjectId?: string; stageArchiveId?: string }, at = venue) => {
+    update({ venue: at, stageProjectId: p.stageProjectId, stageArchiveId: p.stageArchiveId });
     onClose();
   };
   const isSel = (p: { stageProjectId?: string; stageArchiveId?: string }) => career.venue === venue && career.stageProjectId === p.stageProjectId && career.stageArchiveId === p.stageArchiveId;
@@ -45,12 +53,18 @@ export function ShowPicker({ onClose }: { onClose: () => void }) {
           <span className="tour-year">Auto</span>
           <span className="tour-name">Auto-designed stage for {getArena(venue).name}</span>
         </button>
-        {projects.map((p) => (
-          <button key={p.id} className={`tour-row ${isSel({ stageProjectId: p.id }) ? 'on' : ''}`} onClick={() => choose({ stageProjectId: p.id })}>
-            <span className="tour-year">Mine</span>
-            <span className="tour-name">{p.name}</span>
-          </button>
-        ))}
+        {projects.map((p) => {
+          const lock = lockNote(p.arenaId);
+          const on = career.stageProjectId === p.id && career.venue === p.arenaId;
+          return (
+            <button key={p.id} className={`tour-row ${on ? 'on' : ''}`} disabled={!!lock} style={lock ? { opacity: 0.45 } : undefined} onClick={() => choose({ stageProjectId: p.id }, p.arenaId)}>
+              <span className="tour-year">{lock ? <Lock size={13} /> : 'Mine'}</span>
+              <span className="tour-name">
+                {p.name} <span className="hint">({getArena(p.arenaId).name}{lock && ` · ${lock}`})</span>
+              </span>
+            </button>
+          );
+        })}
         {tours.map((t) => (
           <button key={t.id} className={`tour-row ${isSel({ stageArchiveId: t.id }) ? 'on' : ''}`} onClick={() => choose({ stageArchiveId: t.id })}>
             <span className="tour-year">{t.yearLabel ?? t.year}</span>
