@@ -521,3 +521,9 @@ button { font-family: inherit; color: inherit; }
 /* Layers: the group heading stays at the top while its rows scroll */
 .layers-body { padding-top: 0; }
 .layers-body .section-title { position: sticky; top: 0; z-index: 1; margin: 0 -18px 4px; padding: 12px 18px 8px; background: #121317; }
+
+/* career goals on homes and cars; "short" is a price you can't pay yet */
+.unlock.locked { opacity: 1; }
+.unlock.locked > svg, .unlock.locked .grow > *:not(.goal) { opacity: 0.5; }
+.goal { font-size: 12px; font-weight: 600; color: #e0b95a; margin-top: 3px; }
+.unlock .btn.short { opacity: 0.5; }

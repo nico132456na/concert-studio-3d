@@ -3,7 +3,7 @@ import { Canvas } from '@react-three/fiber';
 import { ArrowLeft, Home as HomeIcon, Car, Lock, Mic2, Sunrise, RotateCcw, Trophy, Sparkles } from 'lucide-react';
 import { useUI, toast } from '../../state/uiStore';
 import { useCareer, currentTier } from '../../life/careerStore';
-import { TIERS, HOMES, VEHICLES, GENRES, tierIndex, unlocked } from '../../life/data';
+import { TIERS, HOMES, VEHICLES, GENRES, tierIndex, unlocked, type TierId } from '../../life/data';
 import { lifeActions } from '../../life/actions';
 import { ARENAS, getArena } from '../../data/arenas';
 import { ARCHIVE_ARTISTS } from '../../data/archive';
@@ -90,6 +90,15 @@ function CreateArtist() {
   );
 }
 
+/** What it takes to get a home or car: the career level that unlocks it and its price, or how much money is missing. */
+function Goal({ item, ok, own, money }: { item: { tier: TierId; price: number }; ok: boolean; own: boolean; money: number }) {
+  if (own || (ok && money >= item.price)) return null;
+  const text = ok
+    ? `$${(item.price - money).toLocaleString()} more to go`
+    : `Unlocks at ${TIERS[tierIndex(item.tier)].label} · $${item.price.toLocaleString()}`;
+  return <div className="goal">{text}</div>;
+}
+
 function Dashboard() {
   const career = useCareer((s) => s.career);
   const update = useCareer((s) => s.update);
@@ -163,8 +172,8 @@ function Dashboard() {
           return (
             <div key={h.id} className={`unlock ${ok ? '' : 'locked'}`}>
               {!ok && <Lock size={16} />}
-              <div className="grow"><b>{h.label}</b><div className="hint">{h.blurb}</div></div>
-              {ok && <button className={`btn small ${career.home === h.id ? 'active' : ''}`} onClick={() => buyHome(h.id, h.price)}>{career.home === h.id ? 'Living here' : own ? 'Move in' : `$${h.price.toLocaleString()}`}</button>}
+              <div className="grow"><b>{h.label}</b><div className="hint">{h.blurb}</div><Goal item={h} ok={ok} own={own} money={career.money} /></div>
+              {ok && <button className={`btn small ${career.home === h.id ? 'active' : ''} ${!own && career.money < h.price ? 'short' : ''}`} onClick={() => buyHome(h.id, h.price)}>{career.home === h.id ? 'Living here' : own ? 'Move in' : `$${h.price.toLocaleString()}`}</button>}
             </div>
           );
         })}
@@ -176,8 +185,8 @@ function Dashboard() {
           return (
             <div key={v.id} className={`unlock ${ok ? '' : 'locked'}`}>
               {!ok && <Lock size={16} />}
-              <div className="grow"><b>{v.label}</b><div className="hint">Top speed {Math.round(v.top * 3.6)} km/h</div></div>
-              {ok && <button className={`btn small ${career.vehicle === v.id ? 'active' : ''}`} onClick={() => buyCar(v.id, v.price)}>{career.vehicle === v.id ? 'Selected' : own ? 'Select' : `$${v.price.toLocaleString()}`}</button>}
+              <div className="grow"><b>{v.label}</b><div className="hint">Top speed {Math.round(v.top * 3.6)} km/h</div><Goal item={v} ok={ok} own={own} money={career.money} /></div>
+              {ok && <button className={`btn small ${career.vehicle === v.id ? 'active' : ''} ${!own && career.money < v.price ? 'short' : ''}`} onClick={() => buyCar(v.id, v.price)}>{career.vehicle === v.id ? 'Selected' : own ? 'Select' : `$${v.price.toLocaleString()}`}</button>}
             </div>
           );
         })}
