@@ -564,3 +564,14 @@ button { font-family: inherit; color: inherit; }
 @media (min-width: 700px) {
   .life-prompt { bottom: calc(var(--safe-b) + 24px); width: max-content; max-width: min(520px, calc(100vw - 420px)); }
 }
+/* Performer, upright iPad: buttons on the first row, camera views on the second, and the rotate tip beside the challenges */
+@media (orientation: portrait) and (min-width: 700px) {
+  .perf-top-row > * { flex: none; }
+  .perf-top-row > .spacer { flex: 1 1 0; }
+  .perf-top-row > .badge { max-width: 200px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-transform: none; letter-spacing: 0; }
+  .perf-top-row > .view-seg { order: 1; flex: 1 0 100%; max-width: none; }
+  .perf-top-row > .view-seg > button { flex: 1 0 auto; }
+  .perf-top-row ~ .rotate-hint { transform: none; left: calc(var(--safe-l) + 320px); right: calc(var(--safe-r) + 10px); bottom: auto; top: calc(var(--safe-t) + var(--perf-top-h, 60px) + 18px); max-width: none; justify-content: space-between; }
+  .fill:has(> .perf-show) > .perf-top-row ~ .rotate-hint { top: calc(var(--safe-t) + var(--perf-top-h, 60px) + 92px); }
+  .fill:has(> .perf-show .pad-row) > .perf-top-row ~ .rotate-hint { display: none; }
+}
