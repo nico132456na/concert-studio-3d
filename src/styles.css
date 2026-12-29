@@ -552,3 +552,11 @@ button { font-family: inherit; color: inherit; }
   .menu-item { min-height: 54px; }
   .mi-pic { width: 66px; height: 38px; }
 }
+/* Live with Safari's bars showing: a shorter MASTER slider and tighter buttons, so they never overlap */
+@media (orientation: landscape) and (max-height: 730px) {
+  .live-master { top: calc(var(--safe-t) + 72px); padding: 10px 8px; gap: 6px; }
+  .live-master input { height: 130px; }
+  .live-dock { gap: 8px; }
+  .live-transport .big-btn { min-height: 60px; }
+  .live-lights { max-height: 226px; }
+}
