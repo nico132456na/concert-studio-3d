@@ -560,3 +560,7 @@ button { font-family: inherit; color: inherit; }
   .live-transport .big-btn { min-height: 60px; }
   .live-lights { max-height: 226px; }
 }
+/* Artist Life: things you can use sit between the joystick and the buttons, not on top of the artist */
+@media (min-width: 700px) {
+  .life-prompt { bottom: calc(var(--safe-b) + 24px); width: max-content; max-width: min(520px, calc(100vw - 420px)); }
+}
