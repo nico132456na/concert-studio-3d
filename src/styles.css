@@ -532,3 +532,23 @@ button { font-family: inherit; color: inherit; }
 .arena-stats { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .cam-chips { flex-wrap: nowrap !important; overflow-x: auto; -webkit-overflow-scrolling: touch; scrollbar-width: none; }
 .cam-chips .btn { flex: 1 0 auto; justify-content: center; padding-left: 10px; padding-right: 10px; }
+
+/* main menu: long names shorten instead of wrapping, and Continue shows the project's picture */
+.mi-text { flex: 1; min-width: 0; }
+.menu-item .mi-sub { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mi-pic { width: 76px; height: 44px; margin: -4px 0; object-fit: cover; border-radius: 8px; flex: none; }
+/* sideways iPads: fit the whole menu, Settings included, without scrolling */
+@media (orientation: landscape) and (max-height: 960px) {
+  .menu { padding-top: calc(var(--safe-t) + 22px); padding-bottom: calc(var(--safe-b) + 16px); gap: 8px; }
+  .brand-title { font-size: 38px; margin: 2px 0; }
+  .brand-title br { display: none; }
+  .brand-sub { font-size: 14px; margin-bottom: 8px; }
+  .menu-item { min-height: 60px; flex: none; }
+  .menu-foot { padding-top: 8px; }
+}
+@media (orientation: landscape) and (max-height: 700px) {
+  .menu { padding-top: calc(var(--safe-t) + 14px); padding-bottom: calc(var(--safe-b) + 10px); gap: 6px; }
+  .brand, .brand-sub { display: none; }
+  .menu-item { min-height: 54px; }
+  .mi-pic { width: 66px; height: 38px; }
+}

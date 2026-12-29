@@ -12,19 +12,26 @@ import { useAutoShow } from '../useAutoShow';
 import { lastProjectId } from '../../storage/autosave';
 import { listProjects } from '../../storage/db';
 import type { ProjectMeta } from '../../types';
+import { currentTier } from '../../life/careerStore';
+import { timeAgo } from '../../util/misc';
 import { InstallHint } from '../controls/InstallHint';
 
 export function MainMenu() {
   const set = useUI((s) => s.set);
   const [ready, setReady] = useState(false);
   const [last, setLast] = useState<ProjectMeta | null>(null);
+  const [saved, setSaved] = useState(0);
+  const career = useCareer((s) => s.career);
 
   useEffect(() => {
     setPreview('megadome', TEMPLATE_BY_ID.stadium.build());
     setReady(true);
     const id = lastProjectId();
     listProjects()
-      .then((list) => setLast(list.find((p) => p.id === id) ?? list[0] ?? null))
+      .then((list) => {
+        setLast(list.find((p) => p.id === id) ?? list[0] ?? null);
+        setSaved(list.length);
+      })
       .catch(() => setLast(null));
   }, []);
   useAutoShow(ready, 6000, 2);
@@ -39,7 +46,7 @@ export function MainMenu() {
   const item = (icon: React.ReactNode, title: string, sub: string, onClick: () => void, primary = false, tut?: string) => (
     <button className={`menu-item ${primary ? 'primary' : ''}`} onClick={onClick} data-tut={tut}>
       {icon}
-      <div>
+      <div className="mi-text">
         <div className="mi-title">{title}</div>
         <div className="mi-sub">{sub}</div>
       </div>
@@ -54,19 +61,21 @@ export function MainMenu() {
       <div className="menu">
         <div className="brand">Concert Studio</div>
         <div className="brand-title">
-          Design the
+          Design the{' '}
           <br />
           show.
         </div>
         <div className="brand-sub">Build stages, rig lights, program the show, then run it live.</div>
         {last &&
-          item(<Play size={26} />, 'CONTINUE', `${last.name}`, () => openProjectById(last.id), false)}
-        {item(<Plus size={26} />, 'CREATE CONCERT', 'Design a new production', () => set({ screen: 'arenas' }), true, 'create')}
+          item(
+            last.thumbnail ? <img className="mi-pic" src={last.thumbnail} alt="" /> : <Play size={26} />,
+            'CONTINUE', `${last.name} · ${timeAgo(last.updatedAt)}`, () => openProjectById(last.id), true)}
+        {item(<Plus size={26} />, 'CREATE CONCERT', 'Design a new production', () => set({ screen: 'arenas' }), !last, 'create')}
         {item(<Library size={26} />, 'ARTIST ARCHIVE', '46 artists · 84 historical & inspired stages', () => set({ screen: 'gallery' }))}
         {item(<Sparkles size={26} />, 'ARTIST LIFE', 'Home, motorcade, red carpet, show', () => (useCareer.getState().career.started ? lifeActions.startDay() : set({ screen: 'career' })))}
         {item(<Mic2 size={26} />, 'PERFORMER MODE', last ? `Perform on “${last.name}”` : 'Perform on a new stage', performNow)}
-        {item(<Trophy size={26} />, 'CAREER MODE', 'From emerging artist to superstar', () => set({ screen: 'career' }))}
-        {item(<FolderOpen size={26} />, 'MY PROJECTS', 'Saved concerts', () => set({ screen: 'projects' }))}
+        {item(<Trophy size={26} />, 'CAREER MODE', career.started ? `${career.name} · ${currentTier().label} · Day ${career.day}` : 'From emerging artist to superstar', () => set({ screen: 'career' }))}
+        {item(<FolderOpen size={26} />, 'MY PROJECTS', saved ? `${saved} saved concert${saved === 1 ? '' : 's'}` : 'Saved concerts', () => set({ screen: 'projects' }))}
         <div className="menu-foot">
           <button className="btn" onClick={() => set({ settingsOpen: true })}>
             <Settings size={18} /> Settings
