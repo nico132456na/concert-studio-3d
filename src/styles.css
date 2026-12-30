@@ -575,3 +575,8 @@ button { font-family: inherit; color: inherit; }
   .fill:has(> .perf-show) > .perf-top-row ~ .rotate-hint { top: calc(var(--safe-t) + var(--perf-top-h, 60px) + 92px); }
   .fill:has(> .perf-show .pad-row) > .perf-top-row ~ .rotate-hint { display: none; }
 }
+/* upright iPad: the crowd meter and REC label sit on the right, below the top bar, show controls and rotate tip */
+@media (orientation: portrait) and (min-width: 700px) {
+  .hype { display: flex; top: calc(var(--safe-t) + var(--perf-top-h, 60px) + 196px); }
+  .rec-dot { top: calc(var(--safe-t) + var(--perf-top-h, 60px) + 168px); }
+}
