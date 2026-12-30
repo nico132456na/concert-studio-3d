@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Canvas } from '@react-three/fiber';
 import { ArrowLeft, Home as HomeIcon, Car, Lock, Mic2, Sunrise, RotateCcw, Trophy, Sparkles } from 'lucide-react';
 import { useUI, toast } from '../../state/uiStore';
@@ -6,13 +6,14 @@ import { useCareer, currentTier } from '../../life/careerStore';
 import { TIERS, HOMES, VEHICLES, GENRES, tierIndex, unlocked, type TierId } from '../../life/data';
 import { lifeActions } from '../../life/actions';
 import { ARENAS, getArena } from '../../data/arenas';
-import { ARCHIVE_ARTISTS } from '../../data/archive';
+import { ARCHIVE_ARTISTS, ARTIST_BY_ID, TOUR_BY_ID } from '../../data/archive';
+import { listProjects } from '../../storage/db';
 import { Person } from '../../three/people/Person';
 import { ErrorBoundary, Modal, Seg } from '../components';
 import { STAGE_LOOKS } from '../../data/stageLooks';
 import { Swatches, SKINS, HAIRS, TOPS, COLORS } from '../performer/PerformerMode';
 import { ShowPicker } from '../life/ShowPicker';
-import type { AvatarLook } from '../../types';
+import type { AvatarLook, ProjectMeta } from '../../types';
 
 function AvatarPreview({ look }: { look: AvatarLook }) {
   return (
@@ -99,6 +100,38 @@ function Goal({ item, ok, own, money }: { item: { tier: TierId; price: number };
   return <div className="goal">{text}</div>;
 }
 
+/** Tonight's venue and stage. Tapping it opens the planner. Falls back the same way entering the venue does. */
+function Tonight({ expected, onPlan }: { expected: number; onPlan: () => void }) {
+  const career = useCareer((s) => s.career);
+  const [mine, setMine] = useState<ProjectMeta | null>(null);
+  useEffect(() => {
+    let live = true;
+    setMine(null);
+    if (career.stageProjectId)
+      listProjects()
+        .then((l) => live && setMine(l.find((p) => p.id === career.stageProjectId && p.arenaId === career.venue) ?? null))
+        .catch(() => {});
+    return () => {
+      live = false;
+    };
+  }, [career.stageProjectId, career.venue]);
+  const tour = career.stageArchiveId ? TOUR_BY_ID.get(career.stageArchiveId) : undefined;
+  const stage = mine
+    ? mine.name
+    : tour && tour.arenaId === career.venue
+      ? `${tour.title} stage (${ARTIST_BY_ID.get(tour.artistId)?.name})`
+      : 'Auto-designed stage';
+  return (
+    <button className="tonight" onClick={onPlan} aria-label={`Tonight: ${stage}. Change the show`}>
+      {mine?.thumbnail ? <img src={mine.thumbnail} alt="" /> : <span className="tonight-icon"><Mic2 size={20} /></span>}
+      <span className="mi-text">
+        <b>{stage}</b>
+        <span className="hint">{getArena(career.venue).name} · {expected.toLocaleString()} expected</span>
+      </span>
+    </button>
+  );
+}
+
 function Dashboard() {
   const career = useCareer((s) => s.career);
   const update = useCareer((s) => s.update);
@@ -140,7 +173,7 @@ function Dashboard() {
           <div><div className="stat-k">Fan moments</div><div className="stat-v">{career.fanMoments}</div></div>
         </div>
         <div className="section-title">Tonight</div>
-        <div style={{ fontSize: 14 }}>{getArena(career.venue).name} · {Math.round(getArena(career.venue).capacity * tier.crowdFill).toLocaleString()} expected</div>
+        <Tonight expected={Math.round(getArena(career.venue).capacity * tier.crowdFill)} onPlan={() => setPicker(true)} />
         <div className="row wrap" style={{ gap: 8, marginTop: 12 }}>
           <button className="btn primary" onClick={lifeActions.startDay}><Sunrise size={18} /> Start the day (Artist Life)</button>
           <button className="btn" onClick={() => setPicker(true)}>Plan the show</button>
